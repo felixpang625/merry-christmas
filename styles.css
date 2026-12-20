@@ -859,6 +859,11 @@ body.is-entered .hint {
   translate: 0 0;
 }
 
+body.is-locked .hint {
+  opacity: 0;
+  transition-delay: 0s;
+}
+
 .hint__dots {
   display: inline-flex;
   gap: 5px;
