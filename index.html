@@ -1,316 +1,66 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>A little Christmas for you</title>
-<meta name="description" content="Five ornaments, one wish. A small Christmas tree made just for you." />
-<meta name="theme-color" content="#050c17" />
-<meta property="og:title" content="A little Christmas for you" />
-<meta property="og:description" content="Five ornaments, one wish. Take your time." />
-<meta property="og:type" content="website" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l2.9 6.3 6.9.7-5.1 4.6 1.4 6.8L12 17l-6.1 3.4 1.4-6.8L2.2 9l6.9-.7z' fill='%23f4cf8a'/%3E%3C/svg%3E" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Inter:wght@300..600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css" />
-<style>
-  :focus-visible {
-    outline: 2px solid var(--gold);
-    outline-offset: 4px;
-  }
-  button:hover {
-    cursor: pointer;
-  }
-  button:active {
-    cursor: pointer;
-  }
-  button:disabled,
-  button[aria-disabled="true"] {
-    cursor: not-allowed;
-  }
-</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Fourth Christmas</title>
+  <meta name="description" content="A private Christmas keepsake. Fourth Christmas, since 25 December 2023." />
+  <meta name="theme-color" content="#0a1526" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=a8" />
 </head>
 <body>
+  <button type="button" class="sound-toggle" id="sound-toggle" aria-pressed="false">Sound off</button>
 
-<div class="sky" aria-hidden="true">
-  <div class="aurora"></div>
-</div>
-<div class="stars" id="stars" aria-hidden="true"></div>
-<div class="moon" aria-hidden="true"></div>
+  <main class="page">
+    <div class="stage" id="stage">
+      <canvas id="world" aria-hidden="true"></canvas>
+      <div class="hotspots" id="hotspots"></div>
+      <p class="whisper" id="whisper" hidden>us, since 25 December 2023</p>
+      <p class="debug-readout" id="debug-readout" hidden></p>
+    </div>
+    <p class="quiet-line">Fourth Christmas · since 25 December 2023</p>
+    <nav class="room-nav" aria-label="Rooms">
+      <button type="button" data-open="years">Years</button>
+      <button type="button" data-open="giving">Giving</button>
+    </nav>
+  </main>
 
-<main class="scene" id="scene" style="max-width: 100%">
+  <div class="scrim" id="scrim" hidden></div>
 
-  <!-- distant forest -->
-  <div class="pines" aria-hidden="true">
-    <svg viewBox="0 0 1440 360" preserveAspectRatio="xMidYMax slice">
-      <defs>
-        <linearGradient id="pineFar" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#0d2734" />
-          <stop offset="1" stop-color="#081a24" />
-        </linearGradient>
-      </defs>
-      <g fill="url(#pineFar)">
-        <path d="M52 360 L52 214 L12 268 L30 262 L-2 312 L22 306 L14 360 Z" opacity=".7"/>
-        <path d="M150 360 L150 168 L104 232 L126 226 L92 282 L118 276 L108 360 Z" opacity=".8"/>
-        <path d="M246 360 L246 232 L206 288 L226 282 L196 330 L220 324 L212 360 Z" opacity=".6"/>
-        <path d="M1204 360 L1204 196 L1158 260 L1180 254 L1146 310 L1172 304 L1162 360 Z" opacity=".7"/>
-        <path d="M1318 360 L1318 152 L1266 226 L1292 218 L1254 280 L1282 274 L1270 360 Z" opacity=".85"/>
-        <path d="M1420 360 L1420 236 L1382 292 L1400 286 L1374 334 L1396 328 L1388 360 Z" opacity=".55"/>
-        <path d="M1080 360 L1080 262 L1048 308 L1063 303 L1042 342 L1060 337 L1054 360 Z" opacity=".5"/>
-      </g>
-    </svg>
-  </div>
-
-  <!-- snow banks -->
-  <div class="ground" aria-hidden="true">
-    <svg viewBox="0 0 1440 320" preserveAspectRatio="none">
-      <defs>
-        <linearGradient id="bankBack" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#4d7a8f" />
-          <stop offset="1" stop-color="#33596c" />
-        </linearGradient>
-        <linearGradient id="bankMid" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#cfe2ea" />
-          <stop offset="1" stop-color="#9dbdcb" />
-        </linearGradient>
-        <linearGradient id="bankFront" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#eef7fb" />
-          <stop offset="1" stop-color="#bcd4de" />
-        </linearGradient>
-        <radialGradient id="warmGlow" cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stop-color="#ffcf8a" stop-opacity=".38" />
-          <stop offset="1" stop-color="#ffcf8a" stop-opacity="0" />
-        </radialGradient>
-      </defs>
-      <path d="M0 132 C 190 96 360 178 620 158 C 880 138 1040 84 1250 118 C 1348 134 1404 150 1440 146 L1440 320 L0 320 Z" fill="url(#bankBack)"/>
-      <path d="M0 186 C 210 152 430 216 672 196 C 930 175 1128 138 1440 188 L1440 320 L0 320 Z" fill="url(#bankMid)" opacity=".92"/>
-      <path d="M0 226 C 260 200 470 252 770 236 C 1050 221 1210 202 1440 234 L1440 320 L0 320 Z" fill="url(#bankFront)"/>
-      <ellipse cx="760" cy="300" rx="260" ry="46" fill="url(#warmGlow)"/>
-    </svg>
-  </div>
-
-  <!-- the little cottage -->
-  <div class="cottage" aria-hidden="true">
-    <svg viewBox="0 0 240 210">
-      <defs>
-        <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#332420" />
-          <stop offset="1" stop-color="#241a17" />
-        </linearGradient>
-        <linearGradient id="roof" x1="0" y1="0" x2="0.4" y2="1">
-          <stop offset="0" stop-color="#7a4b39" />
-          <stop offset="1" stop-color="#4e2e24" />
-        </linearGradient>
-        <linearGradient id="snowRoof" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#ffffff" />
-          <stop offset="1" stop-color="#d7e8f0" />
-        </linearGradient>
-        <radialGradient id="winGlow">
-          <stop offset="0" stop-color="#ffe2a8" />
-          <stop offset="0.72" stop-color="#ffcf82" />
-          <stop offset="1" stop-color="#f0a94d" />
-        </radialGradient>
-        <radialGradient id="winHalo">
-          <stop offset="0" stop-color="#ffd18a" stop-opacity=".55" />
-          <stop offset="1" stop-color="#ffd18a" stop-opacity="0" />
-        </radialGradient>
-      </defs>
-
-      <ellipse cx="120" cy="200" rx="112" ry="16" fill="#0b1d27" opacity=".45"/>
-      <!-- halo -->
-      <circle cx="86" cy="126" r="54" fill="url(#winHalo)"/>
-      <circle cx="164" cy="126" r="44" fill="url(#winHalo)" opacity=".7"/>
-
-      <!-- chimney -->
-      <rect x="168" y="44" width="20" height="56" fill="#3b2a23"/>
-      <rect x="164" y="38" width="28" height="10" rx="2" fill="#eaf4f9"/>
-      <circle class="smoke" cx="178" cy="30" r="7" fill="#c9dbe4" opacity="0"/>
-      <circle class="smoke smoke--2" cx="182" cy="26" r="5" fill="#c9dbe4" opacity="0"/>
-      <circle class="smoke smoke--3" cx="174" cy="24" r="6" fill="#c9dbe4" opacity="0"/>
-
-      <!-- body -->
-      <rect x="36" y="96" width="168" height="94" rx="3" fill="url(#wall)"/>
-      <rect x="36" y="96" width="168" height="6" fill="#1a1210" opacity=".6"/>
-
-      <!-- roof -->
-      <path d="M18 100 L120 30 L222 100 Z" fill="url(#roof)"/>
-      <path d="M18 100 L120 30 L222 100 L214 104 L120 40 L26 104 Z" fill="#2a1a14" opacity=".5"/>
-      <!-- snow on roof -->
-      <path d="M14 98 L120 24 L226 98 Q 214 102 206 96 Q 196 106 184 96 Q 172 106 160 96 Q 148 106 136 96 Q 124 106 112 96 Q 100 106 88 96 Q 76 106 64 96 Q 52 106 40 96 Q 30 104 14 98 Z" fill="url(#snowRoof)"/>
-      <path d="M120 24 L120 96" stroke="#e6f2f8" stroke-width="2" opacity=".18"/>
-
-      <!-- door -->
-      <rect x="100" y="144" width="38" height="46" rx="3" fill="#4a3228"/>
-      <rect x="100" y="144" width="38" height="46" rx="3" fill="none" stroke="#2a1c15" stroke-width="2"/>
-      <circle cx="129" cy="168" r="2" fill="#e3c07a"/>
-      <rect x="96" y="140" width="46" height="5" rx="2" fill="#eaf4f9"/>
-
-      <!-- windows -->
-      <g class="window-glow">
-        <rect x="56" y="116" width="32" height="32" rx="2" fill="url(#winGlow)"/>
-        <rect x="56" y="116" width="32" height="32" rx="2" fill="none" stroke="#2a1c15" stroke-width="3"/>
-        <path d="M72 116 V148 M56 132 H88" stroke="#2a1c15" stroke-width="2.4"/>
-        <rect x="152" y="116" width="32" height="32" rx="2" fill="url(#winGlow)"/>
-        <rect x="152" y="116" width="32" height="32" rx="2" fill="none" stroke="#2a1c15" stroke-width="3"/>
-        <path d="M168 116 V148 M152 132 H184" stroke="#2a1c15" stroke-width="2.4"/>
-      </g>
-
-      <!-- snow drift at base -->
-      <path d="M18 196 Q 66 180 120 190 Q 178 200 226 186 L226 210 L18 210 Z" fill="#e8f4fa" opacity=".95"/>
-      <path d="M18 196 Q 66 180 120 190 Q 178 200 226 186" fill="none" stroke="#ffffff" stroke-width="2" opacity=".6"/>
-    </svg>
-  </div>
-
-  <!-- the tree -->
-  <section class="tree-wrap" id="treeWrap" aria-label="The Christmas tree">
-    <div class="tree-shadow" aria-hidden="true"></div>
-    <img class="tree" src="assets/tree.svg" alt="" width="600" height="780" draggable="false" />
-
-    <div id="ornaments"></div>
-
-    <button class="star" id="star" type="button" aria-label="The star at the top of the tree">
-      <span class="star__halo" aria-hidden="true"></span>
-      <svg class="star__svg" viewBox="0 0 100 100" aria-hidden="true">
-        <defs>
-          <linearGradient id="starGold" x1="0.2" y1="0" x2="0.8" y2="1">
-            <stop offset="0" stop-color="#fff3d2"/>
-            <stop offset="0.45" stop-color="#f4cf8a"/>
-            <stop offset="1" stop-color="#d9a94f"/>
-          </linearGradient>
-        </defs>
-        <path d="M50 4 L61.8 35.6 L95.6 36.9 L69.2 57.9 L78.5 90.4 L50 71.2 L21.5 90.4 L30.8 57.9 L4.4 36.9 L38.2 35.6 Z"
-              fill="url(#starGold)" stroke="rgba(255,248,224,.55)" stroke-width="1.2" stroke-linejoin="round"/>
-      </svg>
-    </button>
-
-    <button class="gift" id="gift" type="button" aria-label="A small gift under the tree">
-      <svg class="gift__svg" viewBox="0 0 120 104" aria-hidden="true">
-        <defs>
-          <linearGradient id="boxFront" x1="0" y1="0" x2="0.6" y2="1">
-            <stop offset="0" stop-color="#c9523f"/>
-            <stop offset="1" stop-color="#963526"/>
-          </linearGradient>
-          <linearGradient id="boxSide" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#a83f2f"/>
-            <stop offset="1" stop-color="#7b2a20"/>
-          </linearGradient>
-          <linearGradient id="ribbon" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#f9e6b9"/>
-            <stop offset="1" stop-color="#dcae64"/>
-          </linearGradient>
-        </defs>
-        <!-- box -->
-        <path d="M14 44 L60 50 L106 44 L106 96 L60 102 L14 96 Z" fill="url(#boxFront)"/>
-        <path d="M60 50 L106 44 L106 96 L60 102 Z" fill="url(#boxSide)"/>
-        <path d="M56 50 L60 50 L64 50 L64 102 L60 102 L56 102 Z" fill="url(#ribbon)" opacity=".95"/>
-        <path d="M14 44 L60 50 L106 44 L106 51 L60 57 L14 51 Z" fill="#6f2419" opacity=".35"/>
-        <!-- lid -->
-        <g class="gift__lid">
-          <path d="M8 28 L60 22 L112 28 L112 46 L60 52 L8 46 Z" fill="#d45c47"/>
-          <path d="M60 22 L112 28 L112 46 L60 52 Z" fill="#b8483a"/>
-          <path d="M56 22 L60 22 L64 22 L64 52 L60 52 L56 52 Z" fill="url(#ribbon)"/>
-          <!-- bow -->
-          <path d="M60 24 C 46 10 30 14 34 24 C 37 32 52 30 60 24 Z" fill="url(#ribbon)"/>
-          <path d="M60 24 C 74 10 90 14 86 24 C 83 32 68 30 60 24 Z" fill="url(#ribbon)"/>
-          <circle cx="60" cy="24" r="5.2" fill="#f2d59a"/>
-          <circle cx="58.4" cy="22.4" r="1.8" fill="#fff6df" opacity=".85"/>
-        </g>
-      </svg>
-      <span class="gift__tag" aria-hidden="true">for you</span>
-    </button>
+  <section class="room" id="room-years" role="dialog" aria-modal="true" aria-labelledby="years-title" hidden>
+    <header class="room-head">
+      <button type="button" class="back" data-close>Back</button>
+      <h2 id="years-title">Years</h2>
+    </header>
+    <div class="shelf" id="year-shelf" role="tablist" aria-label="Four Christmases"></div>
+    <article class="year-card" id="year-card"></article>
+    <div class="year-nav">
+      <button type="button" id="year-prev" aria-label="Previous year">Prev</button>
+      <button type="button" id="year-next" aria-label="Next year">Next</button>
+    </div>
   </section>
 
-  <header class="topbar">
-    <div class="brand"><span class="brand__mark">✳</span> <span data-bind="brand">Christmas, for you</span></div>
-    <button class="sound" id="sound" type="button" aria-pressed="false" aria-label="Turn music on">
-      <span class="sound__bars" aria-hidden="true"><i></i><i></i><i></i></span>
-      <span class="sound__label" data-bind="soundLabel">Sound off</span>
-    </button>
-  </header>
+  <section class="room" id="room-giving" role="dialog" aria-modal="true" aria-labelledby="giving-title" hidden>
+    <header class="room-head">
+      <button type="button" class="back" data-close>Back</button>
+      <h2 id="giving-title">Giving</h2>
+    </header>
+    <div class="envelopes" id="envelopes"></div>
+  </section>
 
-  <div class="hint" id="hint" role="status" aria-live="polite">
-    <span class="hint__dots" id="dots" aria-hidden="true"></span>
-    <span class="hint__label" id="hintLabel">Five ornaments. Take your time.</span>
-  </div>
+  <section class="room room-note" id="room-note" role="dialog" aria-modal="true" aria-labelledby="note-title" hidden>
+    <header class="room-head">
+      <button type="button" class="back" data-close>Back</button>
+      <h2 id="note-title">2026</h2>
+    </header>
+    <p class="note-body" id="note-body"></p>
+  </section>
 
-</main>
-
-<!-- entry -->
-<div class="entry" id="entry">
-  <div class="entry__inner">
-    <p class="entry__eyebrow">Christmas 2026</p>
-    <h1 class="entry__title">A little<br /><em>Christmas</em> for you</h1>
-    <div class="entry__rule" aria-hidden="true"></div>
-    <p class="entry__sub">Five ornaments, one wish, and something under the tree. No rush — it keeps.</p>
-    <button class="btn" id="enterBtn" type="button">
-      Come in
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
-    </button>
-    <p class="entry__foot">sound on, if you can ♪</p>
-  </div>
-</div>
-
-<div class="scrim" id="scrim"></div>
-
-<!-- note panel -->
-<aside class="note" id="note" role="dialog" aria-modal="true" aria-labelledby="noteTitle" aria-hidden="true">
-  <button class="note__close" id="noteClose" type="button" aria-label="Close">
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-  </button>
-  <div class="note__scroll" id="noteScroll">
-    <div class="note__motif" id="noteMotif" aria-hidden="true"></div>
-    <p class="note__index" id="noteIndex"></p>
-    <h2 class="note__title" id="noteTitle"></h2>
-    <p class="note__text" id="noteText"></p>
-    <figure class="note__figure" id="noteFigure" hidden>
-      <img id="noteImg" alt="" />
-      <figcaption id="noteCaption"></figcaption>
-    </figure>
-    <p class="note__sign" data-bind="noteSign"></p>
-    <button class="note__next" id="noteNext" type="button">Next ornament</button>
-  </div>
-</aside>
-
-<!-- letter -->
-<div class="letter" id="letter" role="dialog" aria-modal="true" aria-labelledby="letterSalutation" aria-hidden="true">
-  <article class="letter__card" id="letterCard">
-    <svg class="letter__corner letter__corner--tl" viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">
-      <path d="M2 24 V2 H24" /><path d="M10 30 V10 H30" />
-      <circle cx="20" cy="20" r="1.4" fill="currentColor" stroke="none" />
-    </svg>
-    <svg class="letter__corner letter__corner--br" viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">
-      <path d="M2 24 V2 H24" /><path d="M10 30 V10 H30" />
-      <circle cx="20" cy="20" r="1.4" fill="currentColor" stroke="none" />
-    </svg>
-    <div class="letter__scroll" id="letterScroll">
-      <p class="letter__eyebrow" data-bind="letterEyebrow">a letter, of sorts</p>
-      <h2 class="letter__salutation" id="letterSalutation" data-bind="letterSalutation"></h2>
-      <div class="letter__body" id="letterBody"></div>
-      <p class="letter__skip" id="letterSkip">tap to read it all at once</p>
-    </div>
-    <div class="letter__actions" id="letterActions" hidden>
-      <button class="btn btn--ink btn--small" id="letterClose" type="button">Close the letter</button>
-    </div>
-  </article>
-</div>
-
-<!-- wish -->
-<div class="wish" id="wish" role="dialog" aria-modal="true" aria-labelledby="wishTitle" aria-hidden="true">
-  <div class="wish__inner">
-    <div class="wish__star" aria-hidden="true">
-      <svg viewBox="0 0 100 100" fill="currentColor"><path d="M50 4 L61.8 35.6 L95.6 36.9 L69.2 57.9 L78.5 90.4 L50 71.2 L21.5 90.4 L30.8 57.9 L4.4 36.9 L38.2 35.6 Z"/></svg>
-    </div>
-    <h2 class="wish__title" id="wishTitle" data-bind="wishTitle">Wish made.</h2>
-    <p class="wish__text" data-bind="wishText"></p>
-    <button class="btn" id="wishClose" type="button">Merry Christmas</button>
-  </div>
-</div>
-
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-<div class="fx" id="fx" aria-hidden="true"></div>
-<canvas class="snow" id="snow" aria-hidden="true"></canvas>
-
-<script src="app.js"></script>
+  <script src="content.js?v=a3"></script>
+  <script src="world.js?v=a9"></script>
+  <script src="app.js?v=a8"></script>
 </body>
 </html>

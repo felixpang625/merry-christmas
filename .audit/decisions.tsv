@@ -1,0 +1,15 @@
+ts	phase	decision	why	evidence	result
+2026-12-20T18:47:29Z	A	Stop after checkpoint A skeleton	User brief requires two checkpoints and a review stop after A	user query	planned
+2026-12-20T18:47:29Z	A	Skip architect arena	Brief already fixes camera, palette, rooms, content model, and responsive rules	architect skill skip rule for concrete mechanical work	planned
+2026-12-20T18:47:29Z	A	Author world as colour-index buffer in world.js	Brief allows colour-index arrays. Reviewable at 1x and 4x. No generated images	ASSET PIPELINE	planned
+2026-12-20T18:47:29Z	A	Keep one writer for shared site files	index, styles, app, world, and content share layout and hitbox contracts	separate-before-serializing-shared-state	planned
+2026-12-20T18:47:29Z	A	Giving seal and countdown ship in A as skeleton behaviour	Giving must open and close in A. Wax-seal drawing polish stays in B	checkpoint split in brief	planned
+2026-12-20T18:54:19Z	baseline	captured the old painterly card and ran the new QA script	needed an old-versus-new check before replacing the site	http://localhost:8000 screenshot, scripts/qa-checkpoint-a.py	old site failed 13 checks
+2026-12-20T18:54:19Z	world	drew the world from colour-index buffers at 192x144	brief requires native pixels and integer scale	world.js, landing screenshot	world renders
+2026-12-20T18:54:19Z	scale	changed mobile scale from 1 to 2 at 390x844	subtracting 24px of chrome forced floor(366/192)=1	CDP canvas 384x288 at 390x844	VERIFIED
+2026-12-20T18:54:19Z	hitboxes	routed overlapping 44px taps to the nearest hotspot	padded ornament buttons overlapped and stole clicks	browser click on ornaments 1-3	VERIFIED
+2026-12-20T18:54:19Z	rooms	opened Years, three ornaments, Giving, and both envelopes	checkpoint A requires rooms and placeholders	browser snapshots and localStorage	VERIFIED
+2026-12-20T18:54:19Z	clock	mocked now to 2026-12-25T00:00:00+08:00 and reloaded	large envelope must stay sealed before that instant and persist after open	Giving innerText after reload	VERIFIED
+2026-12-20T18:54:19Z	motion	emulated prefers-reduced-motion and compared canvas frames	world must freeze and rooms must stay reachable	canvas toDataURL equal after 400ms, Years opened	VERIFIED
+2026-12-20T18:54:19Z	screenshots	390 and 1440 device screenshots from the IDE browser were cropped	CDP layout matched the requested sizes, the capture tool did not	.audit/screenshots/landing-1440-cropped-tool.png	INCONCLUSIVE for those captures
+2026-12-20T18:55:40Z	qa	reran scripts/qa-checkpoint-a.py on the new site	playbook unit 7 needs the harness result saved	.audit/qa-checkpoint-a.txt	all static checks passed

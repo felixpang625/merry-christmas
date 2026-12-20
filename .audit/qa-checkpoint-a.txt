@@ -1,0 +1,26 @@
+OK    file index.html
+OK    file styles.css
+OK    file app.js
+OK    file content.js
+OK    file world.js
+OK    file README.md
+OK    canvas#world is aria-hidden
+OK    index loads content.js, world.js, app.js
+OK    CSS uses pixelated image-rendering
+OK    reduced motion is handled
+OK    debug flag is referenced in app.js
+OK    content.js contains TODO placeholders
+OK    content.js lists four years
+OK    content.js has exactly three ornaments
+OK    content.js has required top-level fields
+OK    world palette has 19 colours
+OK    no forbidden snippets
+OK    year memories are TODO placeholders
+OK    HTTP 200 /
+OK    HTTP 200 /index.html
+OK    HTTP 200 /styles.css
+OK    HTTP 200 /app.js
+OK    HTTP 200 /content.js
+OK    HTTP 200 /world.js
+
+all static checks passed
