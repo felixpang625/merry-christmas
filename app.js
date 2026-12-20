@@ -504,6 +504,9 @@
 
   applyScale();
   startLoop();
+  window.addEventListener("merry-snow-ready", () => {
+    draw();
+  });
   renderer.onReady(() => {
     draw();
     if (debugSprites) drawSpriteGrid();

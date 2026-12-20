@@ -154,7 +154,7 @@
     canvas.height = HEIGHT;
     const ctx = canvas.getContext("2d", { alpha: false });
     ctx.imageSmoothingEnabled = false;
-    const plate = loadImage("assets/plate.png");
+    const plate = loadImage("assets/plate.png?v=c4");
     const smoke = loadImage("assets/smoke.png");
     const her = loadImage("assets/her.png");
     const him = loadImage("assets/him.png");
@@ -206,6 +206,9 @@
         const L = layoutFor(mode);
         if (her.complete && her.naturalWidth) ctx.drawImage(her, L.her.x, L.her.y);
         if (him.complete && him.naturalWidth) ctx.drawImage(him, L.him.x, L.him.y);
+        if (global.MerrySnow) {
+          global.MerrySnow.paint(ctx, reduced, global.performance.now());
+        }
       },
       onReady(fn) {
         listeners.push(fn);

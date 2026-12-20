@@ -55,6 +55,8 @@ index.html          page structure
 styles.css          night page and paper rooms
 app.js              hotspots, rooms, envelopes, accessibility
 world.js            pixel world, palette, hitboxes
+snow.js             pixelfx weather snow overlaid on the world
 content.js          names, years, notes, letters
 assets/photos/      year photos
+vendor/pixelfx/     vendored pixelfx core and snow effect
 ```

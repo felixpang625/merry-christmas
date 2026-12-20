@@ -66,19 +66,113 @@ def clear_chimney_smoke(im):
     px = im.load()
     sky = (0x0A, 0x15, 0x26)
     smoke = (0x8F, 0xB0, 0xC0)
-    seeds = [(x, y) for y in range(0, 46) for x in range(76, 112) if px[x, y] == smoke]
+    # The original plume drifted left of the chimney; keep the moon out of this box.
+    seeds = [(x, y) for y in range(0, 46) for x in range(55, 112) if px[x, y] == smoke]
     mask = set(seeds)
     for _ in range(2):
         grown = set()
         for x, y in mask:
             for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)):
                 xx, yy = x + dx, y + dy
-                if 76 <= xx <= 111 and 0 <= yy <= 42:
+                if 55 <= xx <= 111 and 0 <= yy <= 42:
                     grown.add((xx, yy))
         mask |= grown
     for x, y in mask:
         if y < 43:
             px[x, y] = sky
+    # Mixed gold and brown flecks inside the leftover left plume.
+    for y in range(0, 43):
+        for x in range(55, 81):
+            if px[x, y] != sky:
+                px[x, y] = sky
+    return im
+
+
+def clear_sky_snow(im):
+    """Remove baked sky specks so pixelfx snow can fall on a clean night plate."""
+    px = im.load()
+    w, h = im.size
+    sky = (0x0A, 0x15, 0x26)
+    night = (0x12, 0x2A, 0x40)
+    snow = {(0xE7, 0xEE, 0xF2), (0xC5, 0xD4, 0xDC)}
+    seen = set()
+    clear = set()
+    for y in range(h):
+        for x in range(w):
+            if (x, y) in seen or px[x, y] not in snow:
+                continue
+            stack = [(x, y)]
+            seen.add((x, y))
+            cells = []
+            while stack:
+                cx, cy = stack.pop()
+                cells.append((cx, cy))
+                for dy in (-1, 0, 1):
+                    for dx in (-1, 0, 1):
+                        xx, yy = cx + dx, cy + dy
+                        if 0 <= xx < w and 0 <= yy < h and (xx, yy) not in seen and px[xx, yy] in snow:
+                            seen.add((xx, yy))
+                            stack.append((xx, yy))
+            if len(cells) > 8:
+                continue
+            sky_n = tot = 0
+            for cx, cy in cells:
+                for dy in range(-2, 3):
+                    for dx in range(-2, 3):
+                        xx, yy = cx + dx, cy + dy
+                        if 0 <= xx < w and 0 <= yy < h:
+                            tot += 1
+                            if px[xx, yy] in (sky, night) or px[xx, yy] in snow:
+                                sky_n += 1
+            if tot and sky_n / tot >= 0.7:
+                clear.update(cells)
+    grown = set(clear)
+    for x, y in list(clear):
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                xx, yy = x + dx, y + dy
+                if not (0 <= xx < w and 0 <= yy < h):
+                    continue
+                if px[xx, yy] in (sky, night) or (xx, yy) in grown:
+                    continue
+                sky_n = tot = 0
+                for oy in (-1, 0, 1):
+                    for ox in (-1, 0, 1):
+                        ax, ay = xx + ox, yy + oy
+                        if 0 <= ax < w and 0 <= ay < h:
+                            tot += 1
+                            if px[ax, ay] in (sky, night) or (ax, ay) in clear:
+                                sky_n += 1
+                if tot and sky_n / tot >= 0.7:
+                    grown.add((xx, yy))
+    for x, y in grown:
+        px[x, y] = sky
+    for y in range(h):
+        for x in range(w):
+            if px[x, y] not in ((0x8F, 0xB0, 0xC0), (0xC5, 0xD4, 0xDC), (0xE7, 0xEE, 0xF2)):
+                continue
+            sky_n = tot = 0
+            for dy in range(-2, 3):
+                for dx in range(-2, 3):
+                    xx, yy = x + dx, y + dy
+                    if 0 <= xx < w and 0 <= yy < h:
+                        tot += 1
+                        if px[xx, yy] == sky:
+                            sky_n += 1
+            if sky_n >= 18:
+                px[x, y] = sky
+    for y in range(h):
+        for x in range(w):
+            if px[x, y] == sky:
+                continue
+            sky_n = 0
+            for dy in range(-2, 3):
+                for dx in range(-2, 3):
+                    xx, yy = x + dx, y + dy
+                    if 0 <= xx < w and 0 <= yy < h and px[xx, yy] == sky:
+                        sky_n += 1
+            if sky_n >= 20:
+                px[x, y] = sky
     return im
 
 
@@ -97,6 +191,7 @@ def main():
     world_h = max(1, round(crop.height * world_w / crop.width))
     world = crop.resize((world_w, world_h), Image.NEAREST)
     world = clear_chimney_smoke(world)
+    world = clear_sky_snow(world)
     world.save(OUT_WORLD)
     print(f"2048 plate {plate_2048.size} colours {len(plate_2048.getcolors(500000) or [])}")
     print(f"world plate {world.size} colours {len(world.getcolors(50000) or [])}")
