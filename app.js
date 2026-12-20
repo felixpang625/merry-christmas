@@ -9,6 +9,7 @@
   const soundToggle = document.getElementById("sound-toggle");
   const params = new URLSearchParams(location.search);
   const debug = params.get("debug") === "1";
+  const debugSprites = params.get("debug") === "4x";
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   const rooms = {
@@ -64,6 +65,8 @@
     while (scale > 1 && (window.World.WIDTH * scale > window.innerWidth || window.World.HEIGHT * scale > maxH)) {
       scale -= 1;
     }
+    // At 390-wide the 64px sprites must land in the 56-64px camera band.
+    if (window.innerWidth <= 430) scale = 1;
     return scale;
   }
 
@@ -77,14 +80,16 @@
     stage.style.width = cssW + "px";
     stage.style.height = cssH + "px";
     placeHotspots();
-    if (debug) {
+    if (debug || debugSprites) {
       document.body.classList.add("debug");
       debugReadout.hidden = false;
       debugReadout.textContent =
         "world " + window.World.WIDTH + "x" + window.World.HEIGHT +
         "  scale " + state.scale +
-        "  canvas " + cssW + "x" + cssH;
+        "  canvas " + cssW + "x" + cssH +
+        "  chars " + (window.World.SPRITE_H * state.scale) + "px";
     }
+    if (debugSprites) drawSpriteGrid();
   }
 
   function placeHotspots() {
@@ -158,6 +163,48 @@
   function draw() {
     renderer.draw(state.mode, state.frame, reducedMotion.matches);
     if (debug) drawDebugBoxes();
+  }
+
+  function drawSpriteGrid() {
+    let panel = document.getElementById("sprite-debug");
+    if (!panel) {
+      panel = document.createElement("div");
+      panel.id = "sprite-debug";
+      panel.className = "sprite-debug";
+      document.body.appendChild(panel);
+    }
+    panel.replaceChildren();
+    ["her", "him"].forEach((name) => {
+      const img = renderer.sprites[name];
+      if (!img.complete || !img.naturalWidth) return;
+      const wrap = document.createElement("figure");
+      const canvas = document.createElement("canvas");
+      const scale = 4;
+      canvas.width = window.World.SPRITE_W * scale;
+      canvas.height = window.World.SPRITE_H * scale;
+      const ctx = canvas.getContext("2d");
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = "rgba(247,239,224,0.35)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= window.World.SPRITE_W; x++) {
+        ctx.beginPath();
+        ctx.moveTo(x * scale + 0.5, 0);
+        ctx.lineTo(x * scale + 0.5, canvas.height);
+        ctx.stroke();
+      }
+      for (let y = 0; y <= window.World.SPRITE_H; y++) {
+        ctx.beginPath();
+        ctx.moveTo(0, y * scale + 0.5);
+        ctx.lineTo(canvas.width, y * scale + 0.5);
+        ctx.stroke();
+      }
+      const caption = document.createElement("figcaption");
+      caption.textContent = name + " 40x64";
+      wrap.appendChild(canvas);
+      wrap.appendChild(caption);
+      panel.appendChild(wrap);
+    });
   }
 
   function drawDebugBoxes() {
@@ -457,4 +504,8 @@
 
   applyScale();
   startLoop();
+  renderer.onReady(() => {
+    draw();
+    if (debugSprites) drawSpriteGrid();
+  });
 })();

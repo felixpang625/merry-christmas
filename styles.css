@@ -156,6 +156,34 @@ button[aria-disabled="true"] {
   line-height: 1.4;
 }
 
+.sprite-debug {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  z-index: 8;
+  display: flex;
+  gap: 12px;
+  padding: 8px;
+  background: var(--night-2);
+}
+
+.sprite-debug figure {
+  margin: 0;
+}
+
+.sprite-debug canvas {
+  display: block;
+  image-rendering: pixelated;
+  background: var(--night);
+}
+
+.sprite-debug figcaption {
+  margin-top: 4px;
+  color: var(--cream);
+  font-family: var(--pixel);
+  font-size: 8px;
+}
+
 .quiet-line {
   margin: 0;
   color: var(--snow);
