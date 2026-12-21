@@ -136,17 +136,26 @@ def main() -> int:
     if not any(s.lower() in blob.lower() for s in FORBIDDEN_SNIPPETS):
         ok("no forbidden snippets")
 
-    supplied_2023 = (
+    supplied = {
         "Although we didn't spend christmas day together, we did spend christmas eve together "
         "and went to disneyland, this is when we frequented the happy valley playground! "
-        "I also vividly remember getting a gingerbread man, and nothing went wrong!"
-    )
+        "I also vividly remember getting a gingerbread man, and nothing went wrong!",
+        "This year we did spend christmas day together, as we got dinner at AMC! However the highlight "
+        "for me during this festive period had to be our trip to Phuket. I'm hoping we can revisit again "
+        "soon as I had so much fun doing the many different activities together. (one of the most memorable "
+        "parts had to be your mrs. claus cosplay!)",
+        "2025 was sadly not a great year for us Christmas wise (as I don't have any photos, this is why I put "
+        "a photo of hakone), however, we did spend Christmas with our respective familes! #lovetoseeit. "
+        "No matter the case, I'm glad I get to celebrate the entire Christmas period with you, hopefully we "
+        "can do something this year too!",
+    }
     memories = re.findall(r"memory:\s*\"([^\"]+)\"", content)
-    unexpected = [m for m in memories if not m.startswith("[TODO:") and m != supplied_2023]
+    unexpected = [m for m in memories if not m.startswith("[TODO:") and m not in supplied]
+    missing = [m for m in supplied if m not in memories]
     if unexpected:
         fail(f"unexpected memory fields: {unexpected}", failures)
-    elif supplied_2023 not in memories:
-        fail("2023 memory is missing the supplied copy", failures)
+    elif missing:
+        fail("a supplied year memory is missing", failures)
     else:
         ok("year memories are TODO placeholders or supplied copy")
 

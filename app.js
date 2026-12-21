@@ -33,7 +33,11 @@
     input: "pointer",
     iris: false,
     talk: -1,
+    yearPage: "mine",
+    nicoleDraft: null,
   };
+
+  const NICOLE_STORE = "merry-christmas-nicole";
 
   const SPEECH_W = 94;
   const SPEECH_H = 67;
@@ -256,6 +260,8 @@
 
   function openYear(index, trigger) {
     state.yearIndex = index;
+    state.yearPage = "mine";
+    state.nicoleDraft = null;
     openRoom("years", trigger);
   }
 
@@ -447,20 +453,80 @@
     return '<svg class="photo-fallback" viewBox="0 0 120 90" aria-hidden="true"><rect width="120" height="90" fill="#efe2cc"/><rect x="18" y="40" width="36" height="28" fill="#6b4a32"/><polygon points="16,40 36,22 56,40" fill="#cfe3ea"/><polygon points="70,62 86,28 102,62" fill="#14342a"/><circle cx="96" cy="22" r="8" fill="#f2c879"/></svg>';
   }
 
+  function nicoleKey(year) {
+    return String(year);
+  }
+
+  function readNicoleStore() {
+    try {
+      const raw = window.localStorage.getItem(NICOLE_STORE);
+      return raw ? JSON.parse(raw) : {};
+    } catch (err) {
+      return {};
+    }
+  }
+
+  function writeNicoleStore(store) {
+    window.localStorage.setItem(NICOLE_STORE, JSON.stringify(store));
+  }
+
+  function savedNicole(year) {
+    const store = readNicoleStore();
+    return store[nicoleKey(year)] || { image: "", text: "" };
+  }
+
+  function currentNicoleDraft(year) {
+    if (state.nicoleDraft && state.nicoleDraft.year === year) return state.nicoleDraft;
+    const saved = savedNicole(year);
+    state.nicoleDraft = { year: year, image: saved.image || "", text: saved.text || "" };
+    return state.nicoleDraft;
+  }
+
+  function pixelateImage(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const width = 160;
+        const height = Math.max(1, Math.round(img.height * width / img.width));
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(img, 0, 0, width, height);
+        URL.revokeObjectURL(url);
+        resolve(canvas.toDataURL("image/png"));
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        reject(new Error("image"));
+      };
+      img.src = url;
+    });
+  }
+
+  function setYearPage(page) {
+    state.yearPage = page;
+    renderYearCard();
+  }
+
   function renderYearCard() {
     const year = content.years[state.yearIndex];
     const card = document.getElementById("year-card");
+    const next = document.getElementById("year-page-next");
+    const prev = document.getElementById("year-page-prev");
     card.replaceChildren();
-    document.getElementById("years-title").textContent = String(year.year);
-    if (year.state === "still being written") {
-      const stateLine = document.createElement("p");
-      stateLine.className = "meta";
-      stateLine.textContent = "still being written";
-      card.appendChild(stateLine);
+    next.hidden = state.yearPage !== "mine";
+    prev.hidden = state.yearPage !== "nicole";
+    if (state.yearPage === "nicole") {
+      renderNicoleCard(year, card);
+      return;
     }
-    const slot = document.createElement("div");
-    slot.className = "photo-slot";
+    document.getElementById("years-title").textContent = String(year.year);
     if (year.photo) {
+      const slot = document.createElement("div");
+      slot.className = "photo-slot";
       const img = document.createElement("img");
       img.alt = year.photoAlt;
       img.src = year.photo;
@@ -468,13 +534,13 @@
         slot.innerHTML = fallbackSvg();
       });
       slot.appendChild(img);
-    } else {
-      slot.innerHTML = fallbackSvg();
+      card.appendChild(slot);
     }
-    card.appendChild(slot);
-    const memory = document.createElement("p");
-    memory.textContent = year.memory;
-    card.appendChild(memory);
+    if (year.memory && year.memory.indexOf("[TODO:") !== 0) {
+      const memory = document.createElement("p");
+      memory.textContent = year.memory;
+      card.appendChild(memory);
+    }
     if (year.giftGiven && year.giftGiven.indexOf("[TODO:") !== 0) {
       const gift = document.createElement("p");
       gift.textContent = "What I gave her: " + year.giftGiven;
@@ -493,9 +559,100 @@
     }
   }
 
+  function renderNicoleCard(year, card) {
+    const draft = currentNicoleDraft(year.year);
+    document.getElementById("years-title").textContent = year.year + " - Nicole";
+    const picker = document.createElement("label");
+    picker.className = "year-add-image";
+    const slot = document.createElement("div");
+    slot.className = "photo-slot";
+    if (draft.image) {
+      const img = document.createElement("img");
+      img.alt = "Nicole's photo for " + year.year;
+      img.src = draft.image;
+      slot.appendChild(img);
+    } else {
+      slot.innerHTML = fallbackSvg();
+    }
+    const addLabel = document.createElement("span");
+    addLabel.className = "year-add-label";
+    addLabel.textContent = draft.image ? "Change image" : "Add image";
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = "image/*";
+    input.hidden = true;
+    input.addEventListener("change", () => {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      pixelateImage(file).then((dataUrl) => {
+        draft.image = dataUrl;
+        renderYearCard();
+      }).catch(() => {
+        addLabel.textContent = "Could not add that image";
+      });
+    });
+    picker.appendChild(slot);
+    picker.appendChild(addLabel);
+    picker.appendChild(input);
+    card.appendChild(picker);
+    if (draft.image) {
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "year-remove-image";
+      remove.textContent = "Remove image";
+      remove.addEventListener("click", () => {
+        const note = card.querySelector(".year-note");
+        if (note) draft.text = note.value;
+        draft.image = "";
+        renderYearCard();
+      });
+      card.appendChild(remove);
+    }
+    const note = document.createElement("textarea");
+    note.className = "year-note";
+    note.rows = 1;
+    note.value = draft.text;
+    note.setAttribute("aria-label", "Nicole's note for " + year.year);
+    note.placeholder = "Add text";
+    const fitNote = () => {
+      note.style.height = "auto";
+      note.style.height = note.scrollHeight + "px";
+    };
+    note.addEventListener("input", () => {
+      draft.text = note.value;
+      fitNote();
+    });
+    card.appendChild(note);
+    fitNote();
+    const save = document.createElement("button");
+    save.type = "button";
+    save.className = "year-save";
+    save.textContent = "Save";
+    const status = document.createElement("p");
+    status.className = "year-save-status";
+    status.setAttribute("role", "status");
+    save.addEventListener("click", () => {
+      draft.text = note.value;
+      save.disabled = true;
+      try {
+        const store = readNicoleStore();
+        store[nicoleKey(year.year)] = { image: draft.image, text: draft.text };
+        writeNicoleStore(store);
+        status.textContent = "Saved";
+      } catch (err) {
+        status.textContent = "Could not save";
+      }
+      save.disabled = false;
+    });
+    card.appendChild(save);
+    card.appendChild(status);
+  }
+
   function stepYear(delta) {
     const count = content.years.length;
     state.yearIndex = (state.yearIndex + delta + count) % count;
+    state.yearPage = "mine";
+    state.nicoleDraft = null;
     renderYearCard();
   }
 
@@ -528,8 +685,16 @@
       return;
     }
     if (!state.openRoom) return;
-    if (state.openRoom === "years" && event.key === "ArrowRight") stepYear(1);
-    if (state.openRoom === "years" && event.key === "ArrowLeft") stepYear(-1);
+    const typing = event.target && event.target.closest && event.target.closest("textarea, input");
+    if (typing && event.key !== "Tab" && event.key !== "Escape") return;
+    if (state.openRoom === "years" && event.key === "ArrowRight" && state.yearPage === "mine") {
+      event.preventDefault();
+      setYearPage("nicole");
+    }
+    if (state.openRoom === "years" && event.key === "ArrowLeft" && state.yearPage === "nicole") {
+      event.preventDefault();
+      setYearPage("mine");
+    }
     if (event.key !== "Tab") return;
     const room = rooms[state.openRoom];
     const nodes = focusables(room);
@@ -547,12 +712,19 @@
 
   let touchX = null;
   rooms.years.addEventListener("touchstart", (event) => {
+    if (event.target.closest(".year-note")) {
+      touchX = null;
+      return;
+    }
     touchX = event.changedTouches[0].clientX;
   }, { passive: true });
   rooms.years.addEventListener("touchend", (event) => {
     if (touchX == null) return;
     const dx = event.changedTouches[0].clientX - touchX;
-    if (Math.abs(dx) > 40) stepYear(dx < 0 ? 1 : -1);
+    if (Math.abs(dx) > 40) {
+      if (state.yearPage === "mine" && dx < 0) setYearPage("nicole");
+      else if (state.yearPage === "nicole" && dx > 0) setYearPage("mine");
+    }
     touchX = null;
   }, { passive: true });
 
@@ -603,6 +775,12 @@
     if (!box) return;
     const btn = hotspotRoot.querySelector('[data-hotspot="' + box.id + '"]');
     onHotspot(box, btn);
+  });
+  document.getElementById("year-page-next").addEventListener("click", () => {
+    setYearPage("nicole");
+  });
+  document.getElementById("year-page-prev").addEventListener("click", () => {
+    setYearPage("mine");
   });
   document.querySelectorAll("[data-close]").forEach((btn) => {
     btn.addEventListener("click", () => closeRooms(true));

@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Press+Start+2P&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=c19c" />
+  <link rel="stylesheet" href="styles.css?v=c25" />
 </head>
 <body>
   <button type="button" class="sound-toggle" id="sound-toggle" aria-pressed="false">Sound off</button>
@@ -32,6 +32,8 @@
     <div class="letter-card">
       <img class="letter-frame" src="assets/letter.png?v=c8" alt="" />
       <button type="button" class="letter-close" data-close aria-label="Close year"></button>
+      <button type="button" class="year-page-arrow year-page-prev" id="year-page-prev" aria-label="Back to the first page" hidden></button>
+      <button type="button" class="year-page-arrow year-page-next" id="year-page-next" aria-label="Open Nicole's page"></button>
       <div class="letter-copy year-copy">
         <h2 id="years-title">2023</h2>
         <article class="year-card" id="year-card"></article>
@@ -58,9 +60,9 @@
     <p class="note-body" id="note-body"></p>
   </section>
 
-  <script src="content.js?v=a7"></script>
+  <script src="content.js?v=a9"></script>
   <script src="world.js?v=c15"></script>
-  <script src="app.js?v=c18"></script>
+  <script src="app.js?v=c23"></script>
   <script type="module" src="snow.js?v=c11"></script>
   <script type="module" src="fire.js?v=c12"></script>
   <script type="module" src="iris.js?v=c13"></script>

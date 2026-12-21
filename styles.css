@@ -387,6 +387,152 @@ body.pointer-input .letter-close:focus-visible {
   color: var(--ink-soft);
 }
 
+.year-page-arrow {
+  position: absolute;
+  top: 46%;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  background: url("assets/arrow.png?v=c1") center / 18px 30px no-repeat;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.year-page-next {
+  right: 2%;
+}
+
+.year-page-prev {
+  left: 2%;
+  transform: scaleX(-1);
+}
+
+.year-page-arrow:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+body.pointer-input .year-page-arrow:focus,
+body.pointer-input .year-page-arrow:focus-visible {
+  outline: none;
+}
+
+.year-add-image {
+  display: block;
+  width: 38%;
+  max-width: 120px;
+  margin: 0 auto 8px;
+  padding: 0;
+  cursor: pointer;
+}
+
+.year-add-image .photo-slot {
+  width: 100%;
+  max-width: none;
+  min-height: 88px;
+  margin: 0;
+  aspect-ratio: 4 / 3;
+}
+
+.year-add-image .photo-fallback {
+  width: 72%;
+  height: 72%;
+}
+
+.year-add-label {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--pixel);
+  font-size: 8px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.year-remove-image {
+  display: block;
+  min-width: 44px;
+  min-height: 44px;
+  margin: -8px auto 0;
+  padding: 8px 4px;
+  font-family: var(--pixel);
+  font-size: 8px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.year-remove-image:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+body.pointer-input .year-remove-image:focus,
+body.pointer-input .year-remove-image:focus-visible {
+  outline: none;
+}
+
+.year-note {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin: 0 0 8px;
+  padding: 0;
+  overflow: hidden;
+  resize: none;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  caret-color: var(--ink);
+  font-family: var(--pixel);
+  font-size: clamp(11px, 2.2vw, 14px);
+  font-weight: 400;
+  line-height: 1.65;
+  text-align: center;
+}
+
+.year-note::placeholder {
+  color: var(--ink);
+  opacity: 1;
+}
+
+.year-note:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+body.pointer-input .year-note:focus,
+body.pointer-input .year-note:focus-visible {
+  outline: none;
+}
+
+.year-save {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 10px 12px;
+  background: var(--ink);
+  color: var(--cream);
+  font-family: var(--pixel);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.year-save:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.year-save:disabled {
+  opacity: 0.6;
+}
+
+.year-save-status {
+  margin: 8px 0 0;
+  font-family: var(--pixel);
+  font-size: 8px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
 .room-head {
   display: flex;
   align-items: center;
@@ -493,15 +639,26 @@ body.pointer-input .letter-close:focus-visible {
   width: 38%;
   max-width: 120px;
   max-height: none;
-  aspect-ratio: 160 / 213;
+  aspect-ratio: auto;
+  height: auto;
   margin: 0 auto 8px;
 }
 
 .year-copy .photo-slot img {
+  width: 100%;
+  height: auto;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
   object-fit: contain;
   background: #efe2cc;
+}
+
+.year-copy .year-add-image .photo-slot {
+  width: 100%;
+  max-width: none;
+  min-height: 88px;
+  aspect-ratio: 4 / 3;
+  margin: 0;
 }
 
 .photo-fallback {
