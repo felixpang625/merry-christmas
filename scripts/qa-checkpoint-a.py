@@ -136,11 +136,19 @@ def main() -> int:
     if not any(s.lower() in blob.lower() for s in FORBIDDEN_SNIPPETS):
         ok("no forbidden snippets")
 
-    invented = re.findall(r"memory:\s*\"(?!\[TODO:)[^\"]+\"", content)
-    if invented:
-        fail(f"memory fields without TODO: {invented}", failures)
+    supplied_2023 = (
+        "Although we didn't spend christmas day together, we did spend christmas eve together "
+        "and went to disneyland, this is when we frequented the happy valley playground! "
+        "I also vividly remember getting a gingerbread man, and nothing went wrong!"
+    )
+    memories = re.findall(r"memory:\s*\"([^\"]+)\"", content)
+    unexpected = [m for m in memories if not m.startswith("[TODO:") and m != supplied_2023]
+    if unexpected:
+        fail(f"unexpected memory fields: {unexpected}", failures)
+    elif supplied_2023 not in memories:
+        fail("2023 memory is missing the supplied copy", failures)
     else:
-        ok("year memories are TODO placeholders")
+        ok("year memories are TODO placeholders or supplied copy")
 
     for path in ["/", "/index.html", "/styles.css", "/app.js", "/content.js", "/world.js"]:
         status, _ = fetch(path)

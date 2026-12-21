@@ -3,7 +3,9 @@
   const canvas = document.getElementById("world");
   const stage = document.getElementById("stage");
   const hotspotRoot = document.getElementById("hotspots");
-  const whisper = document.getElementById("whisper");
+  const speech = document.getElementById("speech");
+  const speechFrame = document.getElementById("speech-frame");
+  const speechText = document.getElementById("speech-text");
   const debugReadout = document.getElementById("debug-readout");
   const scrim = document.getElementById("scrim");
   const soundToggle = document.getElementById("sound-toggle");
@@ -14,7 +16,7 @@
 
   const rooms = {
     years: document.getElementById("room-years"),
-    giving: document.getElementById("room-giving"),
+    letter: document.getElementById("room-letter"),
     note: document.getElementById("room-note"),
   };
 
@@ -27,65 +29,103 @@
     openRoom: null,
     trigger: null,
     soundOn: false,
+    place: "outside",
+    input: "pointer",
+    iris: false,
+    talk: -1,
   };
+
+  const SPEECH_W = 94;
+  const SPEECH_H = 67;
+  const SPEECH_TIP = {
+    him: { x: 72, y: 66 },
+    her: { x: 21, y: 66 },
+  };
+  const HEAD = {
+    her: 18,
+    him: 23,
+  };
+
+  function markPointerInput() {
+    state.input = "pointer";
+    document.body.classList.add("pointer-input");
+  }
+
+  function markKeyboardInput() {
+    state.input = "keyboard";
+    document.body.classList.remove("pointer-input");
+  }
+
+  function focusHotspot(el) {
+    if (state.input !== "keyboard") return;
+    if (el && typeof el.focus === "function") el.focus();
+  }
+
+  function sceneSize() {
+    if (state.place === "inside") {
+      return { width: window.World.INSIDE_WIDTH, height: window.World.INSIDE_HEIGHT };
+    }
+    return { width: window.World.WIDTH, height: window.World.HEIGHT };
+  }
 
   let lastTick = 0;
   let raf = 0;
-  const openedKey = (id) => `merry-christmas:2026:envelope:${id}`;
 
-  function formatFirstChristmas(iso) {
-    const parts = iso.split("-");
-    const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-    return Number(parts[2]) + " " + months[Number(parts[1]) - 1] + " " + parts[0];
-  }
-
-  const firstChristmasLabel = formatFirstChristmas(content.firstChristmas);
-  document.querySelector(".quiet-line").textContent = "Fourth Christmas · since " + firstChristmasLabel;
-  whisper.textContent = "us, since " + firstChristmasLabel;
-
-  function nowMs() {
-    const override = params.get("now");
-    if (override) {
-      const parsed = Date.parse(override);
-      if (!Number.isNaN(parsed)) return parsed;
-    }
-    return Date.now();
-  }
+  let panX = 0;
+  let panY = 0;
+  let drag = null;
+  let suppressClick = false;
 
   function layoutMode() {
     return window.innerWidth > window.innerHeight ? "landscape" : "portrait";
   }
 
-  function pickScale(mode) {
-    const chromeH = mode === "landscape" ? 160 : 220;
+  function pickScale() {
+    const size = sceneSize();
     const maxW = Math.max(1, window.innerWidth);
-    const maxH = Math.max(1, window.innerHeight - chromeH);
-    let scale = Math.floor(Math.min(maxW / window.World.WIDTH, maxH / window.World.HEIGHT));
-    if (scale < 1) scale = 1;
-    while (scale > 1 && (window.World.WIDTH * scale > window.innerWidth || window.World.HEIGHT * scale > maxH)) {
-      scale -= 1;
-    }
-    // At 390-wide the 64px sprites must land in the 56-64px camera band.
-    if (window.innerWidth <= 430) scale = 1;
-    return scale;
+    const maxH = Math.max(1, window.innerHeight);
+    return Math.max(maxW / size.width, maxH / size.height);
+  }
+
+  function clampPan() {
+    const size = sceneSize();
+    const cssW = size.width * state.scale;
+    const cssH = size.height * state.scale;
+    const maxX = Math.max(0, (cssW - window.innerWidth) / 2);
+    const maxY = Math.max(0, (cssH - window.innerHeight) / 2);
+    panX = Math.min(maxX, Math.max(-maxX, panX));
+    panY = Math.min(maxY, Math.max(-maxY, panY));
+  }
+
+  function applyPan() {
+    clampPan();
+    stage.style.transform = "translate(calc(-50% + " + panX + "px), calc(-50% + " + panY + "px))";
   }
 
   function applyScale() {
     state.mode = layoutMode();
-    state.scale = pickScale(state.mode);
-    const cssW = window.World.WIDTH * state.scale;
-    const cssH = window.World.HEIGHT * state.scale;
+    state.scale = pickScale();
+    const size = sceneSize();
+    if (canvas.width !== size.width || canvas.height !== size.height) {
+      canvas.width = size.width;
+      canvas.height = size.height;
+    }
+    const cssW = size.width * state.scale;
+    const cssH = size.height * state.scale;
     canvas.style.width = cssW + "px";
     canvas.style.height = cssH + "px";
     stage.style.width = cssW + "px";
     stage.style.height = cssH + "px";
+    document.body.classList.toggle("inside", state.place === "inside");
+    applyPan();
     placeHotspots();
+    placeSpeech();
     if (debug || debugSprites) {
       document.body.classList.add("debug");
       debugReadout.hidden = false;
       debugReadout.textContent =
-        "world " + window.World.WIDTH + "x" + window.World.HEIGHT +
-        "  scale " + state.scale +
+        state.place + " " + size.width + "x" + size.height +
+        "  scale " + state.scale.toFixed(2) +
         "  canvas " + cssW + "x" + cssH +
         "  chars " + (window.World.SPRITE_H * state.scale) + "px";
     }
@@ -93,12 +133,12 @@
   }
 
   function placeHotspots() {
-    const boxes = window.World.hitboxes(state.mode);
+    const boxes = window.World.hitboxes(state.mode, state.place);
     hotspotRoot.replaceChildren();
     boxes.forEach((box) => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "hotspot";
+      btn.className = box.action === "year" ? "hotspot hotspot-book" : "hotspot";
       btn.dataset.hotspot = box.id;
       btn.setAttribute("aria-label", box.name);
       const cssW = Math.max(44, box.w * state.scale);
@@ -122,7 +162,7 @@
     const rect = canvas.getBoundingClientRect();
     const x = (clientX - rect.left) / state.scale;
     const y = (clientY - rect.top) / state.scale;
-    const boxes = window.World.hitboxes(state.mode);
+    const boxes = window.World.hitboxes(state.mode, state.place);
     let best = null;
     let bestDist = Infinity;
     boxes.forEach((box) => {
@@ -146,22 +186,145 @@
   }
 
   function onHotspot(box, btn) {
-    if (box.action === "years") openRoom("years", btn);
-    else if (box.action === "giving") openRoom("giving", btn);
-    else if (box.action === "ornament") openNote(box.index, btn);
-    else if (box.action === "whisper") showWhisper();
+    if (state.iris) return;
+    if (box.action === "enter") enterCabin(btn);
+    else if (box.action === "leave") leaveCabinRoom(btn);
+    else if (box.action === "year") openYear(box.index, btn);
+    else if (box.action === "giving") openRoom("letter", btn);
+    else if (box.action === "whisper") advanceTalk();
   }
 
-  function showWhisper() {
-    whisper.hidden = false;
-    window.clearTimeout(showWhisper.timer);
-    showWhisper.timer = window.setTimeout(() => {
-      whisper.hidden = true;
-    }, 2400);
+  function setPlace(place) {
+    state.place = place;
+    panX = 0;
+    panY = 0;
+    applyScale();
+  }
+
+  function finishIris(focusBtn) {
+    state.iris = false;
+    document.body.classList.remove("iris");
+    draw();
+    focusHotspot(focusBtn);
+  }
+
+  function playIris(onCovered, onDone) {
+    state.iris = true;
+    document.body.classList.add("iris");
+    window.MerryIris.play({
+      width: canvas.width,
+      height: canvas.height,
+      onCovered: onCovered,
+      onDone: onDone,
+    });
+  }
+
+  function enterCabin(trigger) {
+    if (state.iris) return;
+    closeTalk();
+    closeRooms(false);
+    state.trigger = trigger || document.activeElement;
+    const book = () => hotspotRoot.querySelector('[data-hotspot="book-2023"]');
+    if (reducedMotion.matches || !window.MerryIris || !window.MerryIris.ready) {
+      setPlace("inside");
+      draw();
+      focusHotspot(book());
+      return;
+    }
+    playIris(
+      () => setPlace("inside"),
+      () => finishIris(book())
+    );
+  }
+
+  function leaveCabinRoom(trigger) {
+    if (state.iris) return;
+    closeRooms(false);
+    const door = () => hotspotRoot.querySelector('[data-hotspot="door"]');
+    if (reducedMotion.matches || !window.MerryIris || !window.MerryIris.ready) {
+      setPlace("outside");
+      draw();
+      if (door()) focusHotspot(door());
+      else focusHotspot(trigger);
+      return;
+    }
+    playIris(
+      () => setPlace("outside"),
+      () => finishIris(door() || trigger)
+    );
+  }
+
+  function openYear(index, trigger) {
+    state.yearIndex = index;
+    openRoom("years", trigger);
+  }
+
+  function talkLines() {
+    return Array.isArray(content.talk) ? content.talk : [];
+  }
+
+  function closeTalk() {
+    state.talk = -1;
+    speech.hidden = true;
+    speechText.textContent = "";
+  }
+
+  function speechScale() {
+    const maxW = Math.max(SPEECH_W * 2, Math.min(340, window.innerWidth - 16));
+    return Math.max(2, Math.floor(maxW / SPEECH_W));
+  }
+
+  function placeSpeech() {
+    if (state.talk < 0 || state.place !== "outside") {
+      speech.hidden = true;
+      return;
+    }
+    const line = talkLines()[state.talk];
+    if (!line) {
+      closeTalk();
+      return;
+    }
+    const layout = window.World.layoutFor(state.mode);
+    const sprite = line.who === "her" ? layout.her : layout.him;
+    const tip = SPEECH_TIP[line.who] || SPEECH_TIP.him;
+    const scale = speechScale();
+    const width = SPEECH_W * scale;
+    const height = SPEECH_H * scale;
+    const headX = (sprite.x + (HEAD[line.who] || 20)) * state.scale;
+    const headY = sprite.y * state.scale;
+    let left = headX - tip.x * scale;
+    let top = headY - tip.y * scale - 4 * scale;
+    const stageRect = stage.getBoundingClientRect();
+    const minLeft = 8 - stageRect.left;
+    const maxLeft = window.innerWidth - width - 8 - stageRect.left;
+    const minTop = 8 - stageRect.top;
+    left = Math.min(maxLeft, Math.max(minLeft, left));
+    top = Math.max(minTop, top);
+    speech.style.width = width + "px";
+    speech.style.height = height + "px";
+    speech.style.left = left + "px";
+    speech.style.top = top + "px";
+    speechText.style.fontSize = Math.max(12, 4 * scale) + "px";
+    speech.hidden = false;
+  }
+
+  function advanceTalk() {
+    const lines = talkLines();
+    if (!lines.length) return;
+    if (state.talk >= lines.length - 1) {
+      closeTalk();
+      return;
+    }
+    state.talk += 1;
+    const line = lines[state.talk];
+    speechFrame.src = line.who === "her" ? "assets/speech-left.png?v=c1" : "assets/speech.png?v=c1";
+    speechText.textContent = line.text;
+    placeSpeech();
   }
 
   function draw() {
-    renderer.draw(state.mode, state.frame, reducedMotion.matches);
+    if (window.MerryIris) window.MerryIris.step(globalThis.performance.now());
+    renderer.draw(state.mode, state.frame, reducedMotion.matches, state.place);
     if (debug) drawDebugBoxes();
   }
 
@@ -212,7 +375,7 @@
     ctx.save();
     ctx.strokeStyle = "#f2c879";
     ctx.lineWidth = 1;
-    window.World.hitboxes(state.mode).forEach((box) => {
+    window.World.hitboxes(state.mode, state.place).forEach((box) => {
       ctx.strokeRect(box.x + 0.5, box.y + 0.5, box.w - 1, box.h - 1);
     });
     ctx.restore();
@@ -249,14 +412,15 @@
   }
 
   function openRoom(name, trigger) {
+    closeTalk();
     closeRooms(false);
     const room = rooms[name];
     state.openRoom = name;
     state.trigger = trigger || document.activeElement;
     room.hidden = false;
     scrim.hidden = false;
-    if (name === "years") renderYears();
-    if (name === "giving") renderGiving();
+    if (name === "years") renderYearCard();
+    if (name === "letter") renderLetter();
     const first = focusables(room)[0];
     if (first) first.focus();
   }
@@ -276,53 +440,19 @@
     const trigger = state.trigger;
     state.openRoom = null;
     state.trigger = null;
-    if (restoreFocus && trigger && typeof trigger.focus === "function") trigger.focus();
-  }
-
-  function objectSvg(kind) {
-    if (kind === 0) {
-      return '<svg class="object" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="16" r="12" fill="#cfe3ea" stroke="#1c1410" stroke-width="2"/><rect x="12" y="27" width="12" height="5" fill="#6b4a32"/></svg>';
-    }
-    if (kind === 1) {
-      return '<svg class="object" viewBox="0 0 36 36" aria-hidden="true"><rect x="6" y="4" width="24" height="28" fill="#f7efe0" stroke="#1c1410" stroke-width="2"/><rect x="9" y="7" width="18" height="16" fill="#8fb0c0"/></svg>';
-    }
-    if (kind === 2) {
-      return '<svg class="object" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="20" r="11" fill="#8f2b26" stroke="#1c1410" stroke-width="2"/><rect x="16" y="6" width="4" height="5" fill="#c99a4a"/></svg>';
-    }
-    return '<svg class="object" viewBox="0 0 36 36" aria-hidden="true"><rect x="7" y="12" width="22" height="16" fill="#6b4a32" stroke="#1c1410" stroke-width="2"/><rect x="16" y="12" width="4" height="16" fill="#8f2b26"/><rect x="7" y="18" width="22" height="3" fill="#8f2b26"/></svg>';
+    if (restoreFocus) focusHotspot(trigger);
   }
 
   function fallbackSvg() {
     return '<svg class="photo-fallback" viewBox="0 0 120 90" aria-hidden="true"><rect width="120" height="90" fill="#efe2cc"/><rect x="18" y="40" width="36" height="28" fill="#6b4a32"/><polygon points="16,40 36,22 56,40" fill="#cfe3ea"/><polygon points="70,62 86,28 102,62" fill="#14342a"/><circle cx="96" cy="22" r="8" fill="#f2c879"/></svg>';
   }
 
-  function renderYears() {
-    const shelf = document.getElementById("year-shelf");
-    shelf.replaceChildren();
-    content.years.forEach((year, index) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.setAttribute("role", "tab");
-      btn.setAttribute("aria-selected", index === state.yearIndex ? "true" : "false");
-      btn.innerHTML = objectSvg(index) + '<span class="year-num">' + year.year + "</span>";
-      btn.addEventListener("click", () => {
-        state.yearIndex = index;
-        renderYears();
-      });
-      shelf.appendChild(btn);
-    });
-    renderYearCard();
-  }
-
   function renderYearCard() {
     const year = content.years[state.yearIndex];
     const card = document.getElementById("year-card");
-    const still = year.state === "still being written" ? " · still being written" : "";
     card.replaceChildren();
-    const heading = document.createElement("h3");
-    heading.textContent = String(year.year);
-    card.appendChild(heading);
-    if (still) {
+    document.getElementById("years-title").textContent = String(year.year);
+    if (year.state === "still being written") {
       const stateLine = document.createElement("p");
       stateLine.className = "meta";
       stateLine.textContent = "still being written";
@@ -345,101 +475,56 @@
     const memory = document.createElement("p");
     memory.textContent = year.memory;
     card.appendChild(memory);
-    const gift = document.createElement("p");
-    gift.textContent = "What I gave her: " + year.giftGiven;
-    card.appendChild(gift);
-    const reaction = document.createElement("p");
-    reaction.textContent = year.herReaction;
-    card.appendChild(reaction);
-    const place = document.createElement("p");
-    place.className = "meta";
-    place.textContent = "Where we were: " + year.place;
-    card.appendChild(place);
+    if (year.giftGiven && year.giftGiven.indexOf("[TODO:") !== 0) {
+      const gift = document.createElement("p");
+      gift.textContent = "What I gave her: " + year.giftGiven;
+      card.appendChild(gift);
+    }
+    if (year.herReaction && year.herReaction.indexOf("[TODO:") !== 0) {
+      const reaction = document.createElement("p");
+      reaction.textContent = year.herReaction;
+      card.appendChild(reaction);
+    }
+    if (year.place && year.place.indexOf("[TODO:") !== 0) {
+      const place = document.createElement("p");
+      place.className = "meta";
+      place.textContent = "Where we were: " + year.place;
+      card.appendChild(place);
+    }
   }
 
   function stepYear(delta) {
     const count = content.years.length;
     state.yearIndex = (state.yearIndex + delta + count) % count;
-    renderYears();
+    renderYearCard();
   }
 
-  function envelopeOpenDate(envelope) {
-    return envelope.openDate || (envelope.id === "christmas" ? content.unlockDate : null);
-  }
-
-  function isUnlocked(envelope) {
-    const openDate = envelopeOpenDate(envelope);
-    if (!openDate) return true;
-    return nowMs() >= Date.parse(openDate);
-  }
-
-  function countdownText(envelope) {
-    const remain = Date.parse(envelopeOpenDate(envelope)) - nowMs();
-    if (remain <= 0) return "ready to open";
-    const hoursTotal = Math.floor(remain / 36e5);
-    const days = Math.floor(hoursTotal / 24);
-    const hours = hoursTotal % 24;
-    return days + " days " + hours + " hours";
-  }
-
-  function renderGiving() {
-    const root = document.getElementById("envelopes");
-    root.replaceChildren();
-    content.envelopes.forEach((envelope) => {
-      const opened = localStorage.getItem(openedKey(envelope.id)) === "1";
-      const unlocked = isUnlocked(envelope);
-      const card = document.createElement("article");
-      card.className = "envelope" + (opened ? " is-open" : "");
-      const title = document.createElement("h3");
-      title.textContent = envelope.label;
-      card.appendChild(title);
-      if (!unlocked) {
-        const seal = document.createElement("p");
-        seal.className = "seal";
-        seal.textContent = "sealed · " + (envelope.sealText || content.herName);
-        card.appendChild(seal);
-        const count = document.createElement("p");
-        count.className = "countdown";
-        count.textContent = countdownText(envelope);
-        card.appendChild(count);
-      } else {
-        const openBtn = document.createElement("button");
-        openBtn.type = "button";
-        openBtn.className = "envelope-open";
-        openBtn.textContent = opened ? "Read again" : "Open";
-        openBtn.addEventListener("click", () => openEnvelope(card, envelope, openBtn));
-        card.appendChild(openBtn);
-        const letter = document.createElement("div");
-        letter.className = "letter";
-        const body = document.createElement("p");
-        body.className = "letter-body";
-        body.textContent = envelope.body;
-        letter.appendChild(body);
-        card.appendChild(letter);
-        if (opened) letter.style.display = "block";
-      }
-      root.appendChild(card);
+  function renderLetter() {
+    document.getElementById("letter-title").textContent = content.letter.title;
+    const body = document.getElementById("letter-body");
+    const paragraphs = Array.isArray(content.letter.body) ? content.letter.body : [content.letter.body];
+    body.replaceChildren();
+    paragraphs.forEach((text) => {
+      const p = document.createElement("p");
+      p.textContent = text;
+      body.appendChild(p);
     });
-  }
-
-  function openEnvelope(card, envelope, button) {
-    card.classList.add("is-lifted");
-    const finish = () => {
-      card.classList.add("is-open");
-      card.classList.remove("is-lifted");
-      localStorage.setItem(openedKey(envelope.id), "1");
-      button.textContent = "Read again";
-      const letter = card.querySelector(".letter");
-      if (letter) letter.style.display = "block";
-    };
-    if (reducedMotion.matches) finish();
-    else window.setTimeout(finish, 180);
   }
 
   function onKey(event) {
     if (event.key === "Escape" && state.openRoom) {
       event.preventDefault();
       closeRooms(true);
+      return;
+    }
+    if (event.key === "Escape" && state.talk >= 0) {
+      event.preventDefault();
+      closeTalk();
+      return;
+    }
+    if (event.key === "Escape" && state.place === "inside") {
+      event.preventDefault();
+      if (!state.iris) leaveCabinRoom();
       return;
     }
     if (!state.openRoom) return;
@@ -471,24 +556,72 @@
     touchX = null;
   }, { passive: true });
 
+  stage.addEventListener("pointerdown", (event) => {
+    if (state.openRoom || state.iris) return;
+    drag = {
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      panX: panX,
+      panY: panY,
+      moved: false,
+    };
+    stage.setPointerCapture(event.pointerId);
+  });
+  stage.addEventListener("pointermove", (event) => {
+    if (!drag || drag.id !== event.pointerId) return;
+    const dx = event.clientX - drag.x;
+    const dy = event.clientY - drag.y;
+    if (!drag.moved && (dx * dx + dy * dy) < 36) return;
+    drag.moved = true;
+    stage.classList.add("is-panning");
+    panX = drag.panX + dx;
+    panY = drag.panY + dy;
+    applyPan();
+    placeSpeech();
+  });
+  function endDrag(event) {
+    if (!drag || drag.id !== event.pointerId) return;
+    suppressClick = drag.moved;
+    drag = null;
+    stage.classList.remove("is-panning");
+  }
+  stage.addEventListener("pointerup", endDrag);
+  stage.addEventListener("pointercancel", endDrag);
+
   stage.addEventListener("click", (event) => {
-    if (state.openRoom) return;
+    if (state.openRoom || state.iris) return;
+    if (suppressClick) {
+      suppressClick = false;
+      return;
+    }
+    if (state.talk >= 0) {
+      advanceTalk();
+      return;
+    }
     const box = nearestHotspot(event.clientX, event.clientY);
     if (!box) return;
     const btn = hotspotRoot.querySelector('[data-hotspot="' + box.id + '"]');
     onHotspot(box, btn);
   });
-
-  document.querySelectorAll("[data-open]").forEach((btn) => {
-    btn.addEventListener("click", () => openRoom(btn.dataset.open, btn));
-  });
   document.querySelectorAll("[data-close]").forEach((btn) => {
     btn.addEventListener("click", () => closeRooms(true));
   });
   scrim.addEventListener("click", () => closeRooms(true));
-  document.getElementById("year-prev").addEventListener("click", () => stepYear(-1));
-  document.getElementById("year-next").addEventListener("click", () => stepYear(1));
-  document.addEventListener("keydown", onKey);
+  rooms.letter.addEventListener("click", (event) => {
+    if (event.target === rooms.letter) closeRooms(true);
+  });
+  rooms.years.addEventListener("click", (event) => {
+    if (event.target === rooms.years) closeRooms(true);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Tab" || event.key === "Enter" || event.key === " " || event.key.indexOf("Arrow") === 0) {
+      markKeyboardInput();
+    }
+    onKey(event);
+  });
+  document.addEventListener("pointerdown", markPointerInput, true);
+  markPointerInput();
 
   soundToggle.addEventListener("click", () => {
     state.soundOn = !state.soundOn;
@@ -505,6 +638,12 @@
   applyScale();
   startLoop();
   window.addEventListener("merry-snow-ready", () => {
+    draw();
+  });
+  window.addEventListener("merry-fire-ready", () => {
+    draw();
+  });
+  window.addEventListener("merry-iris-ready", () => {
     draw();
   });
   renderer.onReady(() => {

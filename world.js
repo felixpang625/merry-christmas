@@ -2,6 +2,8 @@
 (function (global) {
   const WIDTH = 384;
   const HEIGHT = 209;
+  const INSIDE_WIDTH = 320;
+  const INSIDE_HEIGHT = 190;
 
   const PALETTE = [
     "#0a1526",
@@ -54,11 +56,6 @@
         him: { x: 188, y: 130 },
         door: { x: 66, y: 100, w: 16, h: 28 },
         envelope: { x: 268, y: 162, w: 18, h: 20 },
-        ornaments: [
-          [164, 97],
-          [183, 84],
-          [205, 50],
-        ],
       };
     }
     return {
@@ -66,64 +63,86 @@
       him: { x: 186, y: 130 },
       door: { x: 66, y: 100, w: 16, h: 28 },
       envelope: { x: 268, y: 162, w: 18, h: 20 },
-      ornaments: [
-        [164, 97],
-        [183, 84],
-        [205, 50],
-      ],
     };
   }
 
-  function hitboxes(mode) {
+  function insideHitboxes() {
+    return [
+      {
+        id: "exit",
+        label: "Out",
+        name: "Cabin door, go back outside",
+        x: 41,
+        y: 40,
+        w: 29,
+        h: 40,
+        action: "leave",
+      },
+      {
+        id: "book-2023",
+        label: "2023",
+        name: "2023 book, open that Christmas",
+        x: 247,
+        y: 53,
+        w: 72,
+        h: 24,
+        action: "year",
+        index: 0,
+      },
+      {
+        id: "book-2024",
+        label: "2024",
+        name: "2024 book, open that Christmas",
+        x: 247,
+        y: 79,
+        w: 72,
+        h: 21,
+        action: "year",
+        index: 1,
+      },
+      {
+        id: "book-2025",
+        label: "2025",
+        name: "2025 book, open that Christmas",
+        x: 247,
+        y: 102,
+        w: 72,
+        h: 24,
+        action: "year",
+        index: 2,
+      },
+      {
+        id: "book-2026",
+        label: "2026",
+        name: "2026 book, open that Christmas",
+        x: 247,
+        y: 128,
+        w: 72,
+        h: 28,
+        action: "year",
+        index: 3,
+      },
+    ];
+  }
+
+  function hitboxes(mode, place) {
+    if (place === "inside") return insideHitboxes();
     const L = layoutFor(mode);
     return [
       {
         id: "door",
-        label: "Years",
-        name: "Cabin door, open Years",
+        label: "In",
+        name: "Cabin door, enter the cabin",
         x: L.door.x,
         y: L.door.y,
         w: L.door.w,
         h: L.door.h,
-        action: "years",
-      },
-      {
-        id: "ornament-0",
-        label: "2026",
-        name: "Tree ornament 1, open 2026 note",
-        x: L.ornaments[0][0] - 4,
-        y: L.ornaments[0][1] - 4,
-        w: 10,
-        h: 10,
-        action: "ornament",
-        index: 0,
-      },
-      {
-        id: "ornament-1",
-        label: "2026",
-        name: "Tree ornament 2, open 2026 note",
-        x: L.ornaments[1][0] - 4,
-        y: L.ornaments[1][1] - 4,
-        w: 10,
-        h: 10,
-        action: "ornament",
-        index: 1,
-      },
-      {
-        id: "ornament-2",
-        label: "2026",
-        name: "Tree ornament 3, open 2026 note",
-        x: L.ornaments[2][0] - 4,
-        y: L.ornaments[2][1] - 4,
-        w: 10,
-        h: 10,
-        action: "ornament",
-        index: 2,
+        action: "enter",
       },
       {
         id: "envelope",
-        label: "Giving",
-        name: "Envelope, open Giving",
+        label: "Letter",
+        name: "Envelope, open the letter",
         x: L.envelope.x,
         y: L.envelope.y,
         w: L.envelope.w,
@@ -133,7 +152,7 @@
       {
         id: "us",
         label: "Us",
-        name: "The two of us, since 25 December 2023",
+        name: "The two of us, start a conversation",
         x: L.her.x,
         y: L.her.y,
         w: L.him.x + 40 - L.her.x,
@@ -155,6 +174,7 @@
     const ctx = canvas.getContext("2d", { alpha: false });
     ctx.imageSmoothingEnabled = false;
     const plate = loadImage("assets/plate.png?v=c4");
+    const interior = loadImage("assets/interior.png?v=c12");
     const smoke = loadImage("assets/smoke.png");
     const her = loadImage("assets/her.png");
     const him = loadImage("assets/him.png");
@@ -163,10 +183,12 @@
     function ready() {
       return (
         plate.complete &&
+        interior.complete &&
         smoke.complete &&
         her.complete &&
         him.complete &&
         plate.naturalWidth > 0 &&
+        interior.naturalWidth > 0 &&
         smoke.naturalWidth > 0
       );
     }
@@ -177,13 +199,28 @@
     }
 
     plate.addEventListener("load", notify);
+    interior.addEventListener("load", notify);
     smoke.addEventListener("load", notify);
     her.addEventListener("load", notify);
     him.addEventListener("load", notify);
 
     return {
-      draw(mode, frame, reduced) {
+      draw(mode, frame, reduced, place) {
         ctx.imageSmoothingEnabled = false;
+        if (place === "inside") {
+          ctx.fillStyle = "#1e1323";
+          ctx.fillRect(0, 0, INSIDE_WIDTH, INSIDE_HEIGHT);
+          if (interior.complete && interior.naturalWidth) {
+            ctx.drawImage(interior, 0, 0, INSIDE_WIDTH, INSIDE_HEIGHT);
+          }
+          if (global.MerryFire) {
+            global.MerryFire.paint(ctx, reduced, global.performance.now());
+          }
+          if (global.MerryIris) {
+            global.MerryIris.paint(ctx, reduced, global.performance.now());
+          }
+          return;
+        }
         ctx.fillStyle = PALETTE[0];
         ctx.fillRect(0, 0, WIDTH, HEIGHT);
         if (plate.complete && plate.naturalWidth) {
@@ -209,6 +246,9 @@
         if (global.MerrySnow) {
           global.MerrySnow.paint(ctx, reduced, global.performance.now());
         }
+        if (global.MerryIris) {
+          global.MerryIris.paint(ctx, reduced, global.performance.now());
+        }
       },
       onReady(fn) {
         listeners.push(fn);
@@ -222,6 +262,8 @@
   global.World = {
     WIDTH,
     HEIGHT,
+    INSIDE_WIDTH,
+    INSIDE_HEIGHT,
     PALETTE,
     CHAR_PALETTE,
     SPRITE_W: 40,

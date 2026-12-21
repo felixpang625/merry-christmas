@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Press+Start+2P&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=c4" />
+  <link rel="stylesheet" href="styles.css?v=c19c" />
 </head>
 <body>
   <button type="button" class="sound-toggle" id="sound-toggle" aria-pressed="false">Sound off</button>
@@ -18,37 +18,36 @@
     <div class="stage" id="stage">
       <canvas id="world" aria-hidden="true"></canvas>
       <div class="hotspots" id="hotspots"></div>
-      <p class="whisper" id="whisper" hidden>us, since 25 December 2023</p>
+      <div class="speech" id="speech" hidden>
+        <img class="speech-frame" id="speech-frame" src="assets/speech.png?v=c1" alt="" />
+        <p class="speech-text" id="speech-text" role="status" aria-live="polite"></p>
+      </div>
       <p class="debug-readout" id="debug-readout" hidden></p>
     </div>
-    <p class="quiet-line">Fourth Christmas · since 25 December 2023</p>
-    <nav class="room-nav" aria-label="Rooms">
-      <button type="button" data-open="years">Years</button>
-      <button type="button" data-open="giving">Giving</button>
-    </nav>
   </main>
 
   <div class="scrim" id="scrim" hidden></div>
 
-  <section class="room" id="room-years" role="dialog" aria-modal="true" aria-labelledby="years-title" hidden>
-    <header class="room-head">
-      <button type="button" class="back" data-close>Back</button>
-      <h2 id="years-title">Years</h2>
-    </header>
-    <div class="shelf" id="year-shelf" role="tablist" aria-label="Four Christmases"></div>
-    <article class="year-card" id="year-card"></article>
-    <div class="year-nav">
-      <button type="button" id="year-prev" aria-label="Previous year">Prev</button>
-      <button type="button" id="year-next" aria-label="Next year">Next</button>
+  <section class="letter-pop" id="room-years" role="dialog" aria-modal="true" aria-labelledby="years-title" hidden>
+    <div class="letter-card">
+      <img class="letter-frame" src="assets/letter.png?v=c8" alt="" />
+      <button type="button" class="letter-close" data-close aria-label="Close year"></button>
+      <div class="letter-copy year-copy">
+        <h2 id="years-title">2023</h2>
+        <article class="year-card" id="year-card"></article>
+      </div>
     </div>
   </section>
 
-  <section class="room" id="room-giving" role="dialog" aria-modal="true" aria-labelledby="giving-title" hidden>
-    <header class="room-head">
-      <button type="button" class="back" data-close>Back</button>
-      <h2 id="giving-title">Giving</h2>
-    </header>
-    <div class="envelopes" id="envelopes"></div>
+  <section class="letter-pop" id="room-letter" role="dialog" aria-modal="true" aria-labelledby="letter-title" hidden>
+    <div class="letter-card">
+      <img class="letter-frame" src="assets/letter.png?v=c8" alt="" />
+      <button type="button" class="letter-close" data-close aria-label="Close letter"></button>
+      <div class="letter-copy">
+        <h2 id="letter-title">Merry Christmas Nicole!</h2>
+        <div id="letter-body"></div>
+      </div>
+    </div>
   </section>
 
   <section class="room room-note" id="room-note" role="dialog" aria-modal="true" aria-labelledby="note-title" hidden>
@@ -59,9 +58,11 @@
     <p class="note-body" id="note-body"></p>
   </section>
 
-  <script src="content.js?v=a3"></script>
-  <script src="world.js?v=c4"></script>
-  <script src="app.js?v=c4"></script>
-  <script type="module" src="snow.js?v=c4"></script>
+  <script src="content.js?v=a7"></script>
+  <script src="world.js?v=c15"></script>
+  <script src="app.js?v=c18"></script>
+  <script type="module" src="snow.js?v=c11"></script>
+  <script type="module" src="fire.js?v=c12"></script>
+  <script type="module" src="iris.js?v=c13"></script>
 </body>
 </html>

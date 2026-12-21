@@ -12,9 +12,13 @@ python3 -m http.server 8000
 
 Open [http://localhost:8000](http://localhost:8000).
 
-Add `?debug=1` to outline every hotspot and print the world and canvas scale.
+Click the cabin door to enter the cabin. A star iris closes on the outdoor scene and opens on the room. The bookshelf holds 2023–2026. Click a year to open that Christmas in the same letter popup as the envelope. Use the left door or Escape to go back out; the same iris plays in reverse. If the scene is larger than the screen, drag to pan.
 
-Add `?now=2026-12-25T00:00:00+08:00` to preview the large envelope after its unlock time.
+Click the envelope to open the letter. The X on the letter, or on a year popup, returns to the scene.
+
+Click the two of them to start a short conversation. Each click shows the next speech bubble above the speaker. A fourth click closes it. Escape also closes the bubble.
+
+Add `?debug=1` to outline every hotspot and print the world and canvas scale.
 
 ## Edit the keepsake
 
@@ -55,8 +59,14 @@ index.html          page structure
 styles.css          night page and paper rooms
 app.js              hotspots, rooms, envelopes, accessibility
 world.js            pixel world, palette, hitboxes
+assets/interior.png cabin interior plate
+assets/letter.png    letter popup frame
+assets/speech.png    speech bubble for the outdoor conversation
+assets/speech-left.png  mirrored speech bubble for the left speaker
 snow.js             pixelfx weather snow overlaid on the world
+fire.js             pixelfx campfire clipped into the cabin hearth
+iris.js             pixelfx star-iris when entering or leaving the cabin
 content.js          names, years, notes, letters
 assets/photos/      year photos
-vendor/pixelfx/     vendored pixelfx core and snow effect
+vendor/pixelfx/     vendored pixelfx core, snow, campfire, and star-iris
 ```

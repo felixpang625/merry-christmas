@@ -5,7 +5,7 @@
   How to edit
   - Replace every [TODO: ...] string with the real line. Leave the brackets off once it is real.
   - herName and myName are used on the large envelope and in the paper rooms.
-  - firstChristmas is the date printed in the quiet line and the character whisper.
+  - firstChristmas is the date the keepsake starts from.
   - unlockDate is when the large envelope may open. Keep the timezone offset.
 
   How to add a photo
@@ -26,9 +26,9 @@ window.CONTENT = {
   years: [
     {
       year: 2023,
-      photo: "",
-      photoAlt: "[TODO: 2023 photo alt text]",
-      memory: "[TODO: 2023 memory, 2-3 lines]",
+      photo: "assets/photos/2023.png",
+      photoAlt: "A castle tower against a pale sky, with a small moon below.",
+      memory: "Although we didn't spend christmas day together, we did spend christmas eve together and went to disneyland, this is when we frequented the happy valley playground! I also vividly remember getting a gingerbread man, and nothing went wrong!",
       giftGiven: "[TODO: what I gave her in 2023]",
       herReaction: "[TODO: her reaction in 2023, one line]",
       place: "[TODO: where we were in 2023]",
@@ -71,6 +71,21 @@ window.CONTENT = {
     { title: "[TODO: 2026 ornament 2 title]", note: "[TODO: 2026 ornament 2 note]" },
     { title: "[TODO: 2026 ornament 3 title]", note: "[TODO: 2026 ornament 3 note]" },
   ],
+
+  talk: [
+    { who: "him", text: "I wonder what we should do for christmas" },
+    { who: "her", text: "hmm, I'm not too sure" },
+    { who: "him", text: "actually, I have an idea!" },
+  ],
+
+  letter: {
+    title: "Merry Christmas Nicole!",
+    body: [
+      "Thank you for sticking by my side through thick and thin, I know this year has been a year of transitions and change, but I hope that your love for me hasn't changed :3.",
+      "Christmas is the season of giving, but you've already given me plenty, and I hope I can return the favour infinitefold one day. Remember that I'm always here for you and by your side no matter what, I'm so so so proud of you and am so grateful that I can spend another Christmas with you.",
+      "p.s click the door on the house!",
+    ],
+  },
 
   envelopes: [
     {
