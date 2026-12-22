@@ -40,6 +40,8 @@
 
   const NICOLE_STORE = "merry-christmas-nicole";
   const ASK_STORE = "merry-christmas-ask";
+  const SYNC_URL = "https://merry-christmas-sync.aboard-fibula.workers.dev";
+  let shared = { years: {}, ask: { answer: "", noBecameYes: false } };
 
   const SPEECH_W = 94;
   const SPEECH_H = 67;
@@ -264,7 +266,9 @@
     state.yearIndex = index;
     state.yearPage = "mine";
     state.nicoleDraft = null;
-    openRoom("years", trigger);
+    loadShared().then(() => {
+      openRoom("years", trigger);
+    });
   }
 
   function talkLines() {
@@ -473,8 +477,86 @@
   }
 
   function savedNicole(year) {
+    const remote = shared.years && shared.years[nicoleKey(year)];
+    if (remote) return { image: remote.image || "", text: remote.text || "" };
     const store = readNicoleStore();
     return store[nicoleKey(year)] || { image: "", text: "" };
+  }
+
+  async function loadShared() {
+    try {
+      const res = await fetch(SYNC_URL + "/", { cache: "no-store" });
+      if (!res.ok) throw new Error("load");
+      const data = await res.json();
+      shared = {
+        years: data.years && typeof data.years === "object" ? data.years : {},
+        ask: data.ask && typeof data.ask === "object" ? data.ask : { answer: "", noBecameYes: false },
+      };
+      writeNicoleStore(shared.years);
+      writeAskStore(shared.ask);
+    } catch (err) {
+      shared = {
+        years: readNicoleStore(),
+        ask: readAskStore(),
+      };
+    }
+  }
+
+  async function saveSharedYear(year, data) {
+    const store = readNicoleStore();
+    store[nicoleKey(year)] = { image: data.image || "", text: data.text || "" };
+    writeNicoleStore(store);
+    shared.years[nicoleKey(year)] = store[nicoleKey(year)];
+    const res = await fetch(SYNC_URL + "/years/" + year, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(store[nicoleKey(year)]),
+    });
+    if (!res.ok) throw new Error("save");
+    const next = await res.json();
+    if (next && next.years) shared = next;
+  }
+
+  async function saveSharedAsk(data) {
+    writeAskStore(data);
+    shared.ask = data;
+    const res = await fetch(SYNC_URL + "/ask", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) throw new Error("save");
+    const next = await res.json();
+    if (next && next.ask) shared = next;
+  }
+
+  function nicoleDraftDirty(year) {
+    const draft = state.nicoleDraft;
+    if (!draft || draft.year !== year) return false;
+    const saved = savedNicole(year);
+    return draft.text !== (saved.text || "") || draft.image !== (saved.image || "");
+  }
+
+  async function refreshSharedView() {
+    if (state.openRoom !== "years") return;
+    const year = content.years[state.yearIndex];
+    const typing = document.activeElement && document.activeElement.classList.contains("year-note");
+    if (typing || nicoleDraftDirty(year.year)) {
+      await loadShared();
+      return;
+    }
+    const before = JSON.stringify({
+      year: savedNicole(year.year),
+      ask: shared.ask,
+    });
+    await loadShared();
+    const after = JSON.stringify({
+      year: savedNicole(year.year),
+      ask: shared.ask,
+    });
+    if (before === after) return;
+    state.nicoleDraft = null;
+    renderYearCard();
   }
 
   function currentNicoleDraft(year) {
@@ -510,6 +592,13 @@
 
   function setYearPage(page) {
     state.yearPage = page;
+    if (page === "nicole") {
+      loadShared().then(() => {
+        state.nicoleDraft = null;
+        renderYearCard();
+      });
+      return;
+    }
     renderYearCard();
   }
 
@@ -567,6 +656,7 @@
   }
 
   function readAskStore() {
+    if (shared.ask && (shared.ask.answer || shared.ask.noBecameYes)) return shared.ask;
     try {
       const raw = window.localStorage.getItem(ASK_STORE);
       return raw ? JSON.parse(raw) : {};
@@ -652,17 +742,18 @@
     status.setAttribute("role", "status");
     save.addEventListener("click", () => {
       save.disabled = true;
-      try {
-        const answered = yesInput.checked || noInput.checked;
-        writeAskStore({
-          answer: answered ? "yes" : "",
-          noBecameYes: noInput.checked,
-        });
+      status.textContent = "Saving";
+      const answered = yesInput.checked || noInput.checked;
+      saveSharedAsk({
+        answer: answered ? "yes" : "",
+        noBecameYes: noInput.checked,
+      }).then(() => {
         status.textContent = "Saved";
-      } catch (err) {
+      }).catch(() => {
         status.textContent = "Could not save";
-      }
-      save.disabled = false;
+      }).then(() => {
+        save.disabled = false;
+      });
     });
     wrap.appendChild(save);
     wrap.appendChild(status);
@@ -759,15 +850,14 @@
     save.addEventListener("click", () => {
       draft.text = note.value;
       save.disabled = true;
-      try {
-        const store = readNicoleStore();
-        store[nicoleKey(year.year)] = { image: draft.image, text: draft.text };
-        writeNicoleStore(store);
+      status.textContent = "Saving";
+      saveSharedYear(year.year, { image: draft.image, text: draft.text }).then(() => {
         status.textContent = "Saved";
-      } catch (err) {
+      }).catch(() => {
         status.textContent = "Could not save";
-      }
-      save.disabled = false;
+      }).then(() => {
+        save.disabled = false;
+      });
     });
     card.appendChild(save);
     card.appendChild(status);
@@ -966,4 +1056,8 @@
     draw();
     if (debugSprites) drawSpriteGrid();
   });
+  loadShared();
+  window.setInterval(() => {
+    refreshSharedView();
+  }, 4000);
 })();

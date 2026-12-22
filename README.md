@@ -12,7 +12,7 @@ python3 -m http.server 8000
 
 Open [http://localhost:8000](http://localhost:8000).
 
-Click the cabin door to enter the cabin. A star iris closes on the outdoor scene and opens on the room. The bookshelf holds 2023–2026. Click a year to open that Christmas in the same letter popup as the envelope. The 2026 page asks if she would like to spend Christmas together, with Yes and No boxes, then a Save button. The save stays in this browser. The arrow on the right opens Nicole's page for that year, where she can add a photo, remove it, click Add text to type on the page, then save. The save stays in this browser. Use the left door or Escape to go back out; the same iris plays in reverse. If the scene is larger than the screen, drag to pan.
+Click the cabin door to enter the cabin. A star iris closes on the outdoor scene and opens on the room. The bookshelf holds 2023–2026. Click a year to open that Christmas in the same letter popup as the envelope. The 2026 page asks if she would like to spend Christmas together, with Yes and No boxes, then a Save button. That answer is shared across devices. The arrow on the right opens Nicole's page for that year, where she can add a photo, remove it, click Add text to type on the page, then save. Those saves are shared, so the same notes and photos show up on every device. Use the left door or Escape to go back out; the same iris plays in reverse. If the scene is larger than the screen, drag to pan.
 
 Click the envelope to open the letter. The X on the letter, or on a year popup, returns to the scene.
 
