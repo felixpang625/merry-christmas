@@ -366,6 +366,14 @@ body.pointer-input .letter-close:focus-visible {
   bottom: 20%;
 }
 
+.year-copy.has-ask {
+  bottom: 16%;
+}
+
+.year-copy.has-ask .year-card p {
+  margin-bottom: 4px;
+}
+
 .year-copy .year-card {
   text-align: center;
 }
@@ -385,6 +393,54 @@ body.pointer-input .letter-close:focus-visible {
 
 .year-copy .year-card .meta {
   color: var(--ink-soft);
+}
+
+.year-ask {
+  margin-top: 4px;
+}
+
+.year-copy .year-card .year-ask-prompt {
+  margin: 0 0 4px;
+}
+
+.year-ask-choices {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+}
+
+.year-ask-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  font-family: var(--pixel);
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.year-ask-choice input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--ink);
+  flex: 0 0 auto;
+}
+
+.year-ask-choice:focus-within {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+body.pointer-input .year-ask-choice:focus-within {
+  outline: none;
+}
+
+.year-ask-save {
+  margin-top: 4px;
 }
 
 .year-page-arrow {

@@ -9,6 +9,7 @@
   const debugReadout = document.getElementById("debug-readout");
   const scrim = document.getElementById("scrim");
   const soundToggle = document.getElementById("sound-toggle");
+  const theme = document.getElementById("theme");
   const params = new URLSearchParams(location.search);
   const debug = params.get("debug") === "1";
   const debugSprites = params.get("debug") === "4x";
@@ -38,6 +39,7 @@
   };
 
   const NICOLE_STORE = "merry-christmas-nicole";
+  const ASK_STORE = "merry-christmas-ask";
 
   const SPEECH_W = 94;
   const SPEECH_H = 67;
@@ -519,6 +521,10 @@
     card.replaceChildren();
     next.hidden = state.yearPage !== "mine";
     prev.hidden = state.yearPage !== "nicole";
+    document.querySelector("#room-years .year-copy").classList.toggle(
+      "has-ask",
+      state.yearPage === "mine" && !!year.ask
+    );
     if (state.yearPage === "nicole") {
       renderNicoleCard(year, card);
       return;
@@ -557,6 +563,125 @@
       place.textContent = "Where we were: " + year.place;
       card.appendChild(place);
     }
+    if (year.ask) renderYearAsk(card, year);
+  }
+
+  function readAskStore() {
+    try {
+      const raw = window.localStorage.getItem(ASK_STORE);
+      return raw ? JSON.parse(raw) : {};
+    } catch (err) {
+      return {};
+    }
+  }
+
+  function writeAskStore(store) {
+    window.localStorage.setItem(ASK_STORE, JSON.stringify(store));
+  }
+
+  function renderYearAsk(card, year) {
+    const saved = readAskStore();
+    const wrap = document.createElement("div");
+    wrap.className = "year-ask";
+    const prompt = document.createElement("p");
+    prompt.className = "year-ask-prompt";
+    prompt.id = "year-ask-prompt";
+    prompt.textContent = year.ask;
+    wrap.appendChild(prompt);
+    const choices = document.createElement("div");
+    choices.className = "year-ask-choices";
+    choices.setAttribute("role", "group");
+    choices.setAttribute("aria-labelledby", "year-ask-prompt");
+    const yes = makeAskChoice("yes", "Yes");
+    const no = makeAskChoice("no", "No");
+    const yesInput = yes.querySelector("input");
+    const noInput = no.querySelector("input");
+    const noText = no.querySelector(".year-ask-choice-text");
+    let noLocked = !!saved.noBecameYes;
+    const showYes = () => {
+      noText.textContent = "Yes";
+    };
+    const showNo = () => {
+      if (!noLocked) noText.textContent = "No";
+    };
+    const lockNoAsYes = () => {
+      noLocked = true;
+      noText.textContent = "Yes";
+    };
+    const unlockNo = () => {
+      noLocked = false;
+      if (no.matches(":hover") || no.contains(document.activeElement)) noText.textContent = "Yes";
+      else noText.textContent = "No";
+    };
+    no.addEventListener("pointerenter", showYes);
+    no.addEventListener("pointerleave", showNo);
+    no.addEventListener("pointerdown", showYes);
+    no.addEventListener("focusin", showYes);
+    no.addEventListener("focusout", showNo);
+    const boxes = [yesInput, noInput];
+    boxes.forEach((box) => {
+      box.addEventListener("change", () => {
+        if (box.checked) {
+          boxes.forEach((other) => {
+            if (other !== box) other.checked = false;
+          });
+        }
+        if (box === noInput) {
+          if (noInput.checked) lockNoAsYes();
+          else unlockNo();
+        }
+      });
+    });
+    if (saved.answer === "yes") {
+      if (noLocked) {
+        noText.textContent = "Yes";
+        noInput.checked = true;
+      } else {
+        yesInput.checked = true;
+      }
+    }
+    choices.appendChild(yes);
+    choices.appendChild(no);
+    wrap.appendChild(choices);
+    const save = document.createElement("button");
+    save.type = "button";
+    save.className = "year-save year-ask-save";
+    save.textContent = "Save";
+    const status = document.createElement("p");
+    status.className = "year-save-status";
+    status.setAttribute("role", "status");
+    save.addEventListener("click", () => {
+      save.disabled = true;
+      try {
+        const answered = yesInput.checked || noInput.checked;
+        writeAskStore({
+          answer: answered ? "yes" : "",
+          noBecameYes: noInput.checked,
+        });
+        status.textContent = "Saved";
+      } catch (err) {
+        status.textContent = "Could not save";
+      }
+      save.disabled = false;
+    });
+    wrap.appendChild(save);
+    wrap.appendChild(status);
+    card.appendChild(wrap);
+  }
+
+  function makeAskChoice(value, label) {
+    const choice = document.createElement("label");
+    choice.className = "year-ask-choice year-ask-" + value;
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.name = "year-ask";
+    input.value = value;
+    const text = document.createElement("span");
+    text.className = "year-ask-choice-text";
+    text.textContent = label;
+    choice.appendChild(input);
+    choice.appendChild(text);
+    return choice;
   }
 
   function renderNicoleCard(year, card) {
@@ -801,10 +926,23 @@
   document.addEventListener("pointerdown", markPointerInput, true);
   markPointerInput();
 
+  function setSound(on) {
+    state.soundOn = on;
+    soundToggle.setAttribute("aria-pressed", on ? "true" : "false");
+    soundToggle.textContent = on ? "Sound on" : "Sound off";
+    theme.loop = true;
+    if (on) {
+      const play = theme.play();
+      if (play && play.catch) {
+        play.catch(() => setSound(false));
+      }
+    } else {
+      theme.pause();
+    }
+  }
+
   soundToggle.addEventListener("click", () => {
-    state.soundOn = !state.soundOn;
-    soundToggle.setAttribute("aria-pressed", state.soundOn ? "true" : "false");
-    soundToggle.textContent = state.soundOn ? "Sound on" : "Sound off";
+    setSound(!state.soundOn);
   });
 
   window.addEventListener("resize", () => {

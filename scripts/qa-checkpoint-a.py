@@ -148,6 +148,8 @@ def main() -> int:
         "a photo of hakone), however, we did spend Christmas with our respective familes! #lovetoseeit. "
         "No matter the case, I'm glad I get to celebrate the entire Christmas period with you, hopefully we "
         "can do something this year too!",
+        "Although I do have an exam to take in the morning, I'm hoping to be able to get back to HK by the "
+        "afternoon, I would love to take you on a Christmas date and spend time with you.",
     }
     memories = re.findall(r"memory:\s*\"([^\"]+)\"", content)
     unexpected = [m for m in memories if not m.startswith("[TODO:") and m not in supplied]

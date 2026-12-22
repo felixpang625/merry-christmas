@@ -58,11 +58,12 @@ window.CONTENT = {
       year: 2026,
       photo: "",
       photoAlt: "[TODO: 2026 photo alt text]",
-      memory: "[TODO: 2026 memory, still being written]",
+      memory: "Although I do have an exam to take in the morning, I'm hoping to be able to get back to HK by the afternoon, I would love to take you on a Christmas date and spend time with you.",
       giftGiven: "[TODO: what I gave her in 2026]",
       herReaction: "[TODO: her reaction in 2026, one line]",
       place: "[TODO: where we were in 2026]",
       state: "still being written",
+      ask: "Would you like to spend Christmas with me?",
     },
   ],
 
